@@ -1103,6 +1103,7 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
     </div>
     <div class="achips" id="achips">
       <button data-a="part" data-g="part" class="on">Participants</button>
+      <button data-a="sam" data-g="part">Samarretes i pagaments</button>
       <button data-a="vies" data-g="part">Info vies i QR</button>
       <button data-a="fin" data-g="comp">Finalistes</button>
       <button data-a="final" data-g="comp">Final</button>
@@ -1122,6 +1123,33 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
       <p class="muted" id="resumPart" style="margin:0 0 8px"></p>
       <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><input id="fPart" placeholder="Cerca per nom o codi" autocomplete="off" style="flex:1;min-width:180px"><button class="btn sec mini" id="btnCsv">Copiar llista</button></div>
       <div id="taula"></div>
+    </div>
+    <div id="aSam" class="hid">
+      <h2>Samarretes</h2>
+      <p class="muted" style="margin:0 0 8px">Toca una comanda per editar-la. Quantitat 0 la treu de la llista.</p>
+      <div class="finp">
+        <label>Participant<select id="samCodi"></select></label>
+        <label>Talla<select id="samTalla"></select></label>
+        <label>Quantitat<input id="samQuant" type="number" min="0" max="20" value="1"></label>
+        <label>Preu unitari (€)<input id="samPreu" inputmode="decimal"></label>
+        <label>Pagament<select id="samPag"></select></label>
+        <label>Comanda<select id="samCom"></select></label>
+        <label>Observacions<input id="samObs" maxlength="120"></label>
+        <button class="btn" id="samDesa" type="button">Desa la comanda</button>
+        <div class="err" id="samMsg"></div>
+      </div>
+      <div id="samTaula"></div>
+      <h2 style="margin-top:22px">Pagaments</h2>
+      <div class="finp">
+        <label>Participant<select id="pgCodi"></select></label>
+        <label>Import (€)<input id="pgImport" inputmode="decimal"></label>
+        <label>Concepte<input id="pgConcepte" value="Inscripció" maxlength="60"></label>
+        <label>Mètode<input id="pgMetode" placeholder="efectiu, transferència..." maxlength="20"></label>
+        <label><input type="checkbox" id="pgMarca" checked> Marca també com a pagat</label>
+        <button class="btn" id="pgDesa" type="button">Registra el pagament</button>
+        <div class="err" id="pgMsg"></div>
+      </div>
+      <div id="pgLlista"></div>
     </div>
     <div id="aFin" class="hid">
       <h2>Finalistes</h2>
@@ -1900,6 +1928,53 @@ async function processaPendent() {
   if (p.via >= 1 && p.via <= NUM_VIES) { KVIA[p.via] = p.k; location.hash = '#via-' + p.via; }
 }
 
+/* ---------- samarretes i pagaments (recepció) ---------- */
+const SAM_TALLES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'], SAM_PAG = ['Pendent', 'Pagat'], SAM_COM = ['Pendent', 'Encarregada', 'Entregada'];
+let samDades = [];
+async function carregaSam() {
+  const [s, p] = await Promise.all([api('admin_samarretes', { pin }), api('admin_pagaments', { pin })]);
+  if (s.ok) samDades = s.llista; else $('#samMsg').textContent = s.error || 'Error';
+  const ll = (llistaActual && llistaActual.length) ? llistaActual : ((await api('admin_participants', { pin })).llista || []);
+  const opts = ll.map(x => `<option value="${esc(x.codi)}">${esc(x.nom)}</option>`).join('');
+  $('#samCodi').innerHTML = opts; $('#pgCodi').innerHTML = opts;
+  $('#samTalla').innerHTML = SAM_TALLES.map(t => `<option>${t}</option>`).join('');
+  $('#samPag').innerHTML = SAM_PAG.map(t => `<option>${t}</option>`).join('');
+  $('#samCom').innerHTML = SAM_COM.map(t => `<option>${t}</option>`).join('');
+  pintaSam();
+  if (p.ok) pintaPagaments(p.llista);
+}
+function pintaSam() {
+  $('#samTaula').innerHTML = samDades.length
+    ? samDades.map(x => `<div class="prow"><button type="button" class="linkbtn" data-sam="${esc(x.codi)}"><b>${esc(x.nom)}</b></button><span class="muted">${esc(x.talla)} × ${x.quantitat} · ${esc(x.estatPagament)} · ${esc(x.estatComanda)}</span></div>`).join('')
+    : '<p class="muted">Encara no hi ha comandes de samarreta.</p>';
+}
+$('#samTaula').addEventListener('click', e => {
+  const b = e.target.closest('[data-sam]'); if (!b) return;
+  const x = samDades.find(y => y.codi === b.dataset.sam); if (!x) return;
+  $('#samCodi').value = x.codi; $('#samTalla').value = x.talla; $('#samQuant').value = x.quantitat;
+  $('#samPreu').value = x.preu; $('#samPag').value = x.estatPagament || 'Pendent';
+  $('#samCom').value = x.estatComanda || 'Pendent'; $('#samObs').value = x.obs;
+});
+$('#samDesa').onclick = async () => {
+  $('#samMsg').textContent = 'Desant…';
+  const r = await api('admin_samarreta_guardar', { pin, codi: $('#samCodi').value, talla: $('#samTalla').value, quantitat: Number($('#samQuant').value) || 0, preu: $('#samPreu').value, estatPagament: $('#samPag').value, estatComanda: $('#samCom').value, obs: $('#samObs').value });
+  if (!r.ok) { $('#samMsg').textContent = r.error; return; }
+  samDades = r.llista; pintaSam(); $('#samMsg').textContent = 'Desat.';
+};
+function pintaPagaments(l) {
+  $('#pgLlista').innerHTML = l.length
+    ? l.map(x => `<div class="prow"><b>${esc(x.nom)}</b><span class="muted">${esc(String(x.import))} € · ${esc(x.concepte)} · ${esc(x.metode)} · ${esc(fmtData(x.data))}</span></div>`).join('')
+    : '<p class="muted">Encara no hi ha pagaments registrats.</p>';
+}
+$('#pgDesa').onclick = async () => {
+  $('#pgMsg').textContent = 'Desant…';
+  const r = await api('admin_pagament_afegir', { pin, codi: $('#pgCodi').value, import: Number(String($('#pgImport').value).replace(',', '.')), concepte: $('#pgConcepte').value, metode: $('#pgMetode').value, marcaPagat: $('#pgMarca').checked });
+  if (!r.ok) { $('#pgMsg').textContent = r.error; return; }
+  $('#pgMsg').textContent = 'Pagament registrat.'; $('#pgImport').value = '';
+  pintaPagaments(r.llista);
+  if ($('#pgMarca').checked) refrescaLlista();
+};
+
 /* ---------- organització ---------- */
 $('#nCat').innerHTML = $('#selCat').innerHTML;
 $('#altaCat').innerHTML = $('#selCat').innerHTML;
@@ -1926,7 +2001,8 @@ function activaAdmin(key) {
   const grup = document.querySelector(`#achips [data-a="${key}"]`).dataset.g;
   window.admGrup = grup; { const TIT = { com: 'Novetats', part: 'Participants', comp: 'Final' }; const h = $('#admTitol'); if (h) h.textContent = TIT[grup] || ''; }
   document.querySelectorAll('#achips [data-a]').forEach(x => { x.classList.toggle('hid', x.dataset.g !== grup); x.classList.toggle('on', x.dataset.a === key); });
-  ['part', 'fin', 'final', 'dip', 'avis', 'vies', 'num', 'rep'].forEach(k => show('#a' + k[0].toUpperCase() + k.slice(1), key === k));
+  ['part', 'fin', 'final', 'dip', 'avis', 'vies', 'num', 'rep', 'sam'].forEach(k => show('#a' + k[0].toUpperCase() + k.slice(1), key === k));
+  if (key === 'sam') carregaSam();
   if (key === 'dip') carregaDiplomes();
   if (key === 'avis') carregaAvisosAdmin();
   show('#aProb', grup === 'com'); if (grup === 'com') carregaProblemes();

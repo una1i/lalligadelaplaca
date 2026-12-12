@@ -51,7 +51,7 @@ function setup() {
 }
 function codiJutge_() { return String(Math.floor(1000 + Math.random() * 9000)); }
 
-const VERSIO = 'v24 (personal: recepció i jutges amb usuari i codi)';
+const VERSIO = 'v25 (personal: recepció i jutges; samarretes i pagaments)';
 
 function doGet() {
   return ContentService.createTextOutput('Lliga de la placa: API activa · ' + VERSIO);
@@ -122,6 +122,10 @@ function route_(r) {
     case 'duel_llista': return duelLlista_(r);
     case 'jutge_login': return jutgeLogin_(r);
     case 'jutge_marca': return jutgeMarca_(r);
+    case 'admin_samarretes': return adminSamarretesLlista_();
+    case 'admin_samarreta_guardar': return adminSamarretaGuardar_(r);
+    case 'admin_pagaments': return adminPagamentsLlista_();
+    case 'admin_pagament_afegir': return adminPagamentAfegir_(r);
   }
   if (r.pin !== cfg_().pin_admin) return { ok: false, error: 'PIN incorrecte' };
   switch (r.action) {
@@ -1625,6 +1629,63 @@ function adminJutgesGuardar_(r) {
     setCfg_('jutge_' + v + '_pin', String(j.pin || '').trim().slice(0, 12));
   });
   return adminJutges_();
+}
+
+/* ---------- samarretes i pagaments (recepció) ----------
+   Samarretes: Codi, Nom, Talla, Quantitat, Preu unitari, Estat pagament, Estat comanda, Observacions
+   Pagaments:  Data, Codi, Nom, Concepte, Import, Mètode, Observacions */
+function fullaOCrea_(nom, caps) {
+  const ss = SpreadsheetApp.getActive();
+  let s = ss.getSheetByName(nom);
+  if (!s) { s = ss.insertSheet(nom); s.appendRow(caps); }
+  return s;
+}
+function adminSamarretesLlista_() {
+  const s = fullaOCrea_('Samarretes', ['Codi', 'Nom', 'Talla', 'Quantitat', 'Preu unitari', 'Estat pagament', 'Estat comanda', 'Observacions']);
+  const llista = s.getDataRange().getValues().slice(1).filter(function (f) { return f[0] && Number(f[3]) > 0; }).map(function (f) {
+    return { codi: String(f[0]), nom: String(f[1]), talla: String(f[2] || ''), quantitat: Number(f[3]) || 0,
+      preu: f[4] === '' ? '' : Number(f[4]), estatPagament: String(f[5] || ''), estatComanda: String(f[6] || ''), obs: String(f[7] || '') };
+  });
+  return { ok: true, llista: llista };
+}
+function adminSamarretaGuardar_(r) {
+  const codi = String(r.codi || '').trim();
+  const part = participants_().filter(function (p) { return p.codi === codi; })[0];
+  if (!part) return { ok: false, error: 'Participant no trobat' };
+  const quant = Math.max(0, Math.min(20, Number(r.quantitat) || 0));
+  const s = fullaOCrea_('Samarretes', ['Codi', 'Nom', 'Talla', 'Quantitat', 'Preu unitari', 'Estat pagament', 'Estat comanda', 'Observacions']);
+  const files = s.getDataRange().getValues();
+  let fila = 0;
+  for (let i = 1; i < files.length; i++) if (String(files[i][0]) === codi) { fila = i + 1; break; }
+  const dades = [codi, part.nom, netejaText_(String(r.talla || ''), 10), quant,
+    (r.preu === '' || r.preu === null || r.preu === undefined) ? '' : Number(r.preu) || 0,
+    netejaText_(String(r.estatPagament || ''), 20), netejaText_(String(r.estatComanda || ''), 20), netejaText_(String(r.obs || ''), 120)];
+  if (fila) s.getRange(fila, 1, 1, 8).setValues([dades]); else s.appendRow(dades);
+  return adminSamarretesLlista_();
+}
+function adminPagamentsLlista_() {
+  const s = fullaOCrea_('Pagaments', ['Data', 'Codi', 'Nom', 'Concepte', 'Import', 'Mètode', 'Observacions']);
+  const llista = s.getDataRange().getValues().slice(1).filter(function (f) { return f[1]; }).map(function (f) {
+    return { data: new Date(f[0]).toISOString(), codi: String(f[1]), nom: String(f[2] || ''), concepte: String(f[3] || ''), import: Number(f[4]) || 0, metode: String(f[5] || '') };
+  });
+  return { ok: true, llista: llista.reverse().slice(0, 200) };
+}
+function pagatSet_(codi) {
+  const s = sheet_('Participants'), files = s.getDataRange().getValues();
+  for (let i = 1; i < files.length; i++) if (String(files[i][0]) === codi) { s.getRange(i + 1, 5).setValue(true); return true; }
+  return false;
+}
+function adminPagamentAfegir_(r) {
+  const codi = String(r.codi || '').trim();
+  const part = participants_().filter(function (p) { return p.codi === codi; })[0];
+  if (!part) return { ok: false, error: 'Participant no trobat' };
+  const imp = Number(r.import);
+  if (!(imp > 0)) return { ok: false, error: 'Import no vàlid' };
+  const s = fullaOCrea_('Pagaments', ['Data', 'Codi', 'Nom', 'Concepte', 'Import', 'Mètode', 'Observacions']);
+  s.appendRow([new Date(), codi, part.nom, netejaText_(String(r.concepte || 'Inscripció'), 60), imp, netejaText_(String(r.metode || ''), 20), '']);
+  if (r.marcaPagat) pagatSet_(codi);
+  neteja_();
+  return adminPagamentsLlista_();
 }
 
 /* ---------- final finalitzada: podis oficials i registre (full 'Podis') ----------
