@@ -769,6 +769,27 @@ input:focus,select:focus,textarea:focus{border-color:#a8a8a8}
 .tabbar button svg{stroke-width:1.7}
 #toast{border-radius:8px}
 /* Instagram: històries, publicacions, perfil i quadrícula */
+.av.aro{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--groc);border-radius:50%;cursor:pointer}
+.rv-card{display:flex;align-items:center;gap:12px;margin:8px 0;padding:10px 12px;border:1px solid var(--linia);border-radius:16px;background:var(--card)}
+.rv-card .av{width:56px;height:56px;border-radius:50%;flex:0 0 56px;display:inline-flex;align-items:center;justify-content:center;object-fit:cover}
+.rv-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rv-txt small{color:var(--muted)}
+.cerca-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--linia)}
+.cerca-row .av{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;object-fit:cover}
+.cerca-nom{text-align:left;display:flex;flex-direction:column}
+.cerca-nom small{color:var(--muted)}
+.cmp{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.cmp-r{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;align-items:center;font-size:.95em}
+#historia{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center}
+.hist-card{width:min(420px,96vw);height:min(720px,90vh);background:var(--card);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.hist-barres{display:flex;gap:4px}
+.hist-barres i{flex:1;height:3px;border-radius:2px;background:var(--groc)}
+.hist-h{display:flex;align-items:center;gap:10px}
+.hist-h .av{width:48px;height:48px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;object-fit:cover}
+.hist-h div{flex:1;display:flex;flex-direction:column}
+.hist-h small{color:var(--muted)}
+.hist-vies{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.hist-via{display:flex;justify-content:space-between;padding:10px 12px;border:1px solid var(--linia);border-radius:12px}
 .ig-stories{display:flex;gap:12px;overflow-x:auto;padding:12px 6px;border-bottom:1px solid var(--linia);scrollbar-width:none}
 .ig-stories::-webkit-scrollbar{display:none}
 .ig-stories{touch-action:pan-x;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-padding:0 6px}
@@ -922,6 +943,7 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
 
   <!-- RESUM (pàgina d'inici) -->
   <section id="vInici" class="hid pag">
+    <div id="iRivalCard" class="hid"></div>
     <div class="ig-stories" id="iStories"></div>
     <div id="iFeed"></div>
     <div class="paper-cap"><h2 id="iSalut">Hola!</h2><span class="gt" id="iCat"></span></div>
@@ -1080,6 +1102,14 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
       <button class="btn sec" id="jtSortir" type="button">Surt</button>
     </div>
   </section>
+
+  <div id="historia" class="hid" role="dialog" aria-modal="true">
+    <div class="hist-card">
+      <div class="hist-barres" id="histBarres"></div>
+      <div class="hist-h"><span id="histAv"></span><div><b id="histNom"></b><small id="histCat"></small></div><button type="button" class="linkbtn" id="histX" aria-label="Tanca">✕</button></div>
+      <div class="hist-vies" id="histVies"></div>
+    </div>
+  </div>
 
   <!-- ORGANITZACIÓ -->
   <section id="vAdminPin" class="hid pag login">
@@ -1496,7 +1526,7 @@ async function entrar(u, c) {
   delete r.vies; delete r.rank; delete r.fin; delete r.avisos; delete r.act; delete r.repte; delete r.qr;
   jo = r; ultimRefresc = Date.now();
   pendLlegeix().forEach(x => { if (!jo.fetes.includes(x.via)) jo.fetes = jo.fetes.concat(x.via).sort((a, b) => a - b); });
-  pintaApp(); pintaAvisos(); pintaChips(); pintaRepte(); activitatNova(actIni);
+  pintaApp(); pintaAvisos(); pintaChips(); pintaRepte(); activitatNova(actIni); pintaRivalHome();
   (jaTeVies ? Promise.resolve() : carregaVies()).then(() => { if (jo) pintaApp(); if (!$('#vVia').classList.contains('hid')) pintaVia(+$('#btnEnc').dataset.v); });
   await processaPendent();
   ruta(); pintaOff(); enviaPendents();
@@ -2671,7 +2701,11 @@ const cloudOk = () => !!(CLOUDINARY_CLOUD && CLOUDINARY_PRESET);
 let optim = (u, tr) => /^https:\/\/res\.cloudinary\.com\//.test(u) ? u.replace('/upload/', '/upload/' + tr + '/') : '';
 function avatar(nom, foto, cls) {
   const u = foto ? optim(foto, 'w_120,h_120,c_fill,g_face,f_auto,q_auto') : '';
-  return u ? `<img class="av ${cls}" src="${esc(u)}" alt="">` : `<span class="av ${cls}">${esc(inicials(nom) || '?')}</span>`;
+  const aro = (window.avuiNoms && window.avuiNoms.has(nom)) ? ' aro' : '';
+  return u ? `<img class="av ${cls}${aro}" data-av="${esc(nom)}" src="${esc(u)}" alt="">` : `<span class="av ${cls}${aro}" data-av="${esc(nom)}">${esc(inicials(nom) || '?')}</span>`;
+}
+function marcaAros() {
+  document.querySelectorAll('[data-av]').forEach(el => el.classList.toggle('aro', !!(window.avuiNoms && window.avuiNoms.has(el.dataset.av))));
 }
 function tempsRel(t) {
   const m = Math.max(0, Math.round((Date.now() - new Date(t)) / 60000));
@@ -3452,11 +3486,65 @@ function mapaBind(el) {
 let avuiDades = [];
 let avuiLikes = (() => { try { return JSON.parse(localStorage.getItem('lpb_likes') || '{}'); } catch (e) { return {}; } })();
 const avuiKey = x => x.t + '|' + x.nom + '|' + x.via;
-async function carregaAvui() {
+async function carregaAvui(silenciosa) {
   if (!jo) return;
   const r = await api_('avui', { codi });
-  if (r && r.ok) { avuiDades = r.vies || []; pintaAvui(); } else toast(r && r.error ? r.error : 'No puc carregar les vies');
+  if (r && r.ok) {
+    avuiDades = r.vies || [];
+    window.avuiNoms = new Set(avuiDades.map(x => x.nom));
+    pintaAvui(); marcaAros(); pintaRivalHome();
+    if (histNom) pintaHistoria();
+  } else if (!silenciosa) toast(r && r.error ? r.error : 'No puc carregar les vies');
 }
+// refresc automàtic: els anells i les històries s'actualitzen sols
+setInterval(() => { if (jo && !document.hidden) carregaAvui(true); }, 30000);
+
+/* ---------- historia del dia (aro groc) ---------- */
+let histNom = '', histTimer = null;
+function obreHistoria(nom) {
+  histNom = nom; pintaHistoria();
+  if (!avuiDades.some(x => x.nom === nom)) return;
+  show('#historia', true);
+  clearInterval(histTimer); histTimer = setInterval(() => carregaAvui(true), 20000);
+}
+function tancaHistoria() { histNom = ''; clearInterval(histTimer); show('#historia', false); }
+function pintaHistoria() {
+  if (!histNom) return;
+  const vs = avuiDades.filter(x => x.nom === histNom);
+  if (!vs.length) { tancaHistoria(); return; }
+  const x = vs[0];
+  show('#historia', true);
+  $('#histAv').innerHTML = avatar(x.nom, x.foto || '', 'p');
+  $('#histNom').textContent = x.nom;
+  $('#histCat').textContent = CAT_LLARGA[x.cat] || CATS[x.cat] || '';
+  $('#histBarres').innerHTML = vs.map(() => '<i></i>').join('');
+  $('#histVies').innerHTML = vs.map(v => `<div class="hist-via"><b>Via ${v.via}</b><span class="muted">${new Date(v.t).toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' })}</span></div>`).join('');
+}
+$('#histX').onclick = tancaHistoria;
+$('#historia').addEventListener('click', e => { if (e.target.id === 'historia') tancaHistoria(); });
+// tocar l'aro obre la història (sense obrir el perfil)
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('[data-av].aro');
+  if (!a) return;
+  e.stopPropagation(); e.preventDefault();
+  obreHistoria(a.dataset.av);
+}, true);
+
+/* ---------- cerca de qualsevol participant de la lliga ---------- */
+function pintaCercaGlobal(q) {
+  let box = $('#cercaGlobal');
+  if (!box) { box = document.createElement('div'); box.id = 'cercaGlobal'; $('#rkCerca').closest('.ig-search').after(box); }
+  if (!q) { box.innerHTML = ''; return; }
+  const cats = (rankDades && rankDades.cats) || {};
+  const res = [];
+  Object.keys(cats).forEach(k => cats[k].forEach(x => { if (x.nom.toLowerCase().includes(q)) res.push(Object.assign({}, x, { cat: k })); }));
+  box.innerHTML = res.slice(0, 50).map(x => `<div class="cerca-row">${avatar(x.nom, x.foto || '', 'p')}<button type="button" class="linkbtn cerca-nom" data-cpf="${esc(x.nom)}"><b>${esc(x.nom)}</b><small>${esc(CATS[x.cat] || x.cat)} · ${x.vies} vies</small></button></div>`).join('')
+    || '<p class="muted" style="padding:8px 4px">Cap participant amb aquest nom.</p>';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-cpf]');
+  if (b) obrePerfilPublic(b.dataset.cpf);
+});
 function pintaAvui() {
   const box = $('#avuiBox');
   if (!avuiDades.length) { box.innerHTML = '<div class="card centre"><b>Encara no hi ha vies encadenades avui</b></div>'; return; }
@@ -3537,7 +3625,19 @@ async function carregaRival() {
   const x = await api_('rival', { codi }); if (!x || !x.ok) return;
   rivalNom = x.rival || ''; pintaRivalCard();
 }
+function pintaRivalHome() {
+  const c = $('#iRivalCard'); if (!c) return;
+  if (!rivalNom || !jo) { c.classList.add('hid'); c.innerHTML = ''; return; }
+  let fila = null;
+  const cats = (rankDades && rankDades.cats) || {};
+  Object.keys(cats).forEach(k => cats[k].forEach(x => { if (x.nom === rivalNom) fila = x; }));
+  const avui = avuiDades.filter(x => x.nom === rivalNom).length;
+  c.classList.remove('hid');
+  c.innerHTML = `<div class="rv-card">${avatar(rivalNom, fila ? fila.foto : '', 'p')}<div class="rv-txt"><small>El teu rival</small><b>${esc(rivalNom)}</b><span class="muted">${fila ? fila.vies + ' vies · ' + fila.pos + 'a posició · ' : ''}avui ${avui} ${avui === 1 ? 'via' : 'vies'}</span></div><button type="button" class="btn sec mini" id="rvComp">Veure comparació</button></div>`;
+  $('#rvComp').onclick = obreReptes;
+}
 function pintaRivalCard() {
+  pintaRivalHome();
   const c = $('#cardRival'); if (!c) return;
   $('#rivalTxt').innerHTML = rivalNom ? `El teu rival és <b>${esc(rivalNom)}</b>.` : 'Encara no tens cap rival. Obre el perfil d\'algú des de la classificació i toca «⚔️ Rival».';
   $('#btnRival').classList.toggle('hid', !rivalNom); $('#btnRivalX').classList.toggle('hid', !rivalNom);
@@ -3562,6 +3662,13 @@ async function obreReptes() {
   $('#modalCard').innerHTML = `<div class="form-m"><h2 style="margin:0 0 4px">⚔️ Tu contra ${esc(b.nom)}</h2>
     <div class="ppstats"><div><b>${a.total}</b><small>Tu</small></div><div><b>${b.total}</b><small>${esc(b.nom.split(' ')[0])}</small></div></div>
     <p class="centre" style="margin:6px 0 10px"><b>${veredicte}</b><br><span class="muted" style="font-size:.88em">Només tu: ${nosa} · Només ${esc(b.nom.split(' ')[0])}: ${nob}</span></p>
+    <div class="cmp">
+      <div class="cmp-r"><span>Vies d'avui</span><b>${avuiDades.filter(x => x.nom === jo.nom).length}</b><b>${avuiDades.filter(x => x.nom === b.nom).length}</b></div>
+      <div class="cmp-r"><span>Punts i posició</span><b>${a.total} · ${a.pos}è</b><b>${b.total} · ${b.pos}è</b></div>
+      <div class="cmp-r"><span>Vies fetes</span><b>${a.total}</b><b>${b.total}</b></div>
+      <div class="cmp-r"><span>Duels guanyats</span><b>${a.duelsG}</b><b>${b.duelsG}</b></div>
+      <div class="cmp-r"><span>Duels jugats</span><b>${a.duels}</b><b>${b.duels}</b></div>
+    </div>
     <div class="rvh"><span></span><span></span><b>Tu</b><b>${esc(b.nom.split(' ')[0])}</b></div>
     <div class="pplist">${files}</div>
     <button class="btn sec" id="rvX">Tanca</button></div>`;
@@ -3765,6 +3872,7 @@ document.addEventListener('input', e => {
   if (e.target.id !== 'rkCerca') return;
   const q = e.target.value.trim().toLowerCase();
   document.querySelectorAll('#vRank .fila, #vRank .tc').forEach(el => { el.style.display = !q || el.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+  pintaCercaGlobal(q);
 });
 // Doble toc sobre la foto de la via: la marca com encadenada (mai la desmarca)
 document.addEventListener('DOMContentLoaded', () => {
@@ -4025,7 +4133,7 @@ async function obreEscanerLliure() {
 
 /* bloqueig del fons quan hi ha una finestra flotant oberta */
 (function(){
-  const FLOTANTS = ['modal','insPop','podisWin','repModal'];
+  const FLOTANTS = ['modal','insPop','podisWin','repModal','historia'];
   const FONS = ['app','cap','nav','btnRep','carrTop'];
   function actualitza(){
     const hiHa = FLOTANTS.some(id => { const e = document.getElementById(id); return e && !e.classList.contains('hid'); });

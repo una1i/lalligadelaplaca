@@ -21,7 +21,7 @@ const CATS = {
   S18_M: 'Sub 18 Masc.',
   S18_F: 'Sub 18 Fem.'
 };
-const NUM_VIES = 25;
+const NUM_VIES = 20;
 const FINALISTES = 6;
 
 function setup() {
@@ -51,7 +51,7 @@ function setup() {
 }
 function codiJutge_() { return String(Math.floor(1000 + Math.random() * 9000)); }
 
-const VERSIO = 'v25 (personal: recepció i jutges; samarretes i pagaments)';
+const VERSIO = 'v26 (rival a inici, cerca global, aro i historia del dia)';
 
 function doGet() {
   return ContentService.createTextOutput('Lliga de la placa: API activa · ' + VERSIO);
@@ -825,7 +825,9 @@ function perfilPublic_(r) {
   const pioner = Object.keys(primers).some(function (v) { return primers[v].codi === p.codi; });
   let primera = '', darrera = '';
   vies.forEach(function (v) { if (!primera || v.t < primera) primera = v.t; if (!darrera || v.t > darrera) darrera = v.t; });
+  const duelsJugats = duels_().filter(function (d) { return d.estat === 'acabat' && (d.rep === p.codi || d.riv === p.codi); }).length;
   return { ok: true, nom: p.nom, cat: p.cat, foto: p.foto, ig: p.ig, pos: pos, total: vies.length, num: NUM_VIES, vies: vies,
+           duels: duelsJugats, duelsG: duelsGuanyats_(p.codi),
            primera: primera, darrera: darrera, insignies: insigniesDe_(vies.length, pos, pioner, duelsGuanyats_(p.codi), ratxaMillor_(p.codi), repteSuperat_(p.codi)), ratxa: ratxaMillor_(p.codi) };
 }
 function ordinal_(n) { return n + (n === 1 ? 'r' : n === 2 ? 'n' : n === 3 ? 'r' : n === 4 ? 't' : 'è'); }
