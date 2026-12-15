@@ -1390,10 +1390,14 @@ async function api(action, data) {
 }
 async function api_(action, data) {
   const body = Object.assign({ action }, data || {});
+  const tk = (() => { try { return localStorage.getItem('lpb_token'); } catch (e) { return null; } })();
+  if (tk && !body.token && action !== 'inici' && action !== 'login') body.token = tk;
   if (!API) return mock(body);
   try {
     const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) });
-    return await r.json();
+    const j = await r.json();
+    if (j && j.caducada) { try { localStorage.removeItem('lpb_token'); } catch (e) {} sessionStorage.clear(); location.hash = ''; location.reload(); }
+    return j;
   } catch (e) {
     return { ok: false, offline: true, error: 'Sense connexió. Torna-ho a provar.' };
   }
@@ -1512,7 +1516,11 @@ async function entrar(u, c) {
   let r = await api('inici', { usuari: u, codi: c });
   if (!r.ok && r.error === 'PIN incorrecte') r = await api('login', { usuari: u, codi: c });   // servidor antic
   if (!r.ok) { $('#loginErr').textContent = r.error; return false; }
-  if (r.rol === 'recepcio') { pin = c.trim(); sessionStorage.setItem('lpb_pin', pin); destiTv = false; entraAdmin(); return true; }
+  if (r.token) { try { localStorage.setItem('lpb_token', r.token); } catch (e) {} }
+  return aplicaSessio(r, u, c);
+}
+async function aplicaSessio(r, u, c) {
+  if (r.rol === 'recepcio') { pin = c.trim() || 'sessio'; sessionStorage.setItem('lpb_pin', pin); destiTv = false; entraAdmin(); return true; }
   if (r.rol === 'jutge') { jtSessio = { usuari: u.trim(), codi: c.trim().toUpperCase(), nom: r.nom }; sessionStorage.setItem('lpb_jutge', JSON.stringify(jtSessio)); pintaJutge(); return true; }
   usuari = u.trim(); codi = c.trim().toUpperCase();
   // la resposta ja porta la informació de les vies i la classificació
@@ -1584,6 +1592,7 @@ $('#usuari').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnEn
 $('#codi').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnEntrar').click(); });
 
 function sortir() {
+  try { const tk = localStorage.getItem('lpb_token'); if (tk) api_('sessio_tanca', { token: tk }).catch(() => {}); localStorage.removeItem('lpb_token'); } catch (e) {}
   sessionStorage.removeItem('lpb_pin'); sessionStorage.removeItem('lpb_jutge'); jtSessio = null;
   codi = ''; usuari = ''; pin = ''; jo = null; rankDades = null; finalPub = null; ultimaSig = {};
   const h = location.hash; location.hash = '';
@@ -3616,7 +3625,14 @@ document.querySelectorAll('#nav [data-go]').forEach(b => b.onclick = () => {
 });
 $('#btnEnrere').onclick = () => { location.hash = '#vies'; };
 window.addEventListener('hashchange', ruta);
-ruta();
+restauraSessio().then(ok => { if (!ok) ruta(); });
+async function restauraSessio() {
+  let tk = null; try { tk = localStorage.getItem('lpb_token'); } catch (e) {}
+  if (!tk) return false;
+  const r = await api_('sessio', {});
+  if (!r || !r.ok) { if (r && r.caducada) { try { localStorage.removeItem('lpb_token'); } catch (e) {} } return false; }
+  return aplicaSessio(r, r.usuari || '', r.codi || '');
+}
 
 
 /* ---------- repte entre amics: comparació amb el teu rival ---------- */

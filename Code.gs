@@ -51,7 +51,7 @@ function setup() {
 }
 function codiJutge_() { return String(Math.floor(1000 + Math.random() * 9000)); }
 
-const VERSIO = 'v26 (rival a inici, cerca global, aro i historia del dia)';
+const VERSIO = 'v27 (sessió per dispositiu amb token)';
 
 function doGet() {
   return ContentService.createTextOutput('Lliga de la placa: API activa · ' + VERSIO);
@@ -91,6 +91,14 @@ const CLAUS_ESCRIPTURA_ = {
 };
 function route_(r) {
   resetMemo_();
+  if (r.action === 'sessio_tanca') return sessioTanca_(r.token);
+  if (r.token) { const e = resoldreToken_(r); if (e) return e; }
+  if (r.action === 'sessio') return sessioRestaura_(r);
+  const res = routeInner_(r);
+  if (res && res.ok && !r.token && (r.action === 'login' || r.action === 'inici')) res.token = sessioCrea_(r, res);
+  return res;
+}
+function routeInner_(r) {
   switch (r.action) {
     case 'login': return login_(r.usuari, r.codi);
     case 'inici': return inici_(r);
@@ -1631,6 +1639,61 @@ function adminJutgesGuardar_(r) {
     setCfg_('jutge_' + v + '_pin', String(j.pin || '').trim().slice(0, 12));
   });
   return adminJutges_();
+}
+
+/* ---------- sessions per dispositiu (token, no es guarda el codi al mòbil) ----------
+   Pestanya «Sessions»: Hash (SHA-256 del token), Usuari, Codi (només participants), Rol, Creada, Caduca */
+const DIES_SESSIO_ = 30;
+function hashToken_(t) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, t)); }
+function sessioCrea_(r, res) {
+  const token = Utilities.getUuid() + Utilities.getUuid().replace(/-/g, '');
+  const s = fullaOCrea_('Sessions', ['Hash', 'Usuari', 'Codi', 'Rol', 'Creada', 'Caduca']);
+  const ara = new Date();
+  const rol = res.rol || 'participant';
+  s.appendRow([hashToken_(token), String(r.usuari || ''), rol === 'participant' ? String(r.codi || '') : '', rol, ara, new Date(ara.getTime() + DIES_SESSIO_ * 86400000)]);
+  return token;
+}
+// retorna {usuari, codi, rol} si el token és vàlid i no ha caducat; si no, null
+function sessioBusca_(token) {
+  if (!token) return null;
+  const h = hashToken_(String(token)), ara = new Date();
+  const s = fullaOCrea_('Sessions', ['Hash', 'Usuari', 'Codi', 'Rol', 'Creada', 'Caduca']);
+  const files = s.getDataRange().getValues();
+  for (let i = 1; i < files.length; i++) {
+    if (String(files[i][0]) === h && new Date(files[i][5]) > ara) {
+      return { usuari: String(files[i][1]), codi: String(files[i][2]), rol: String(files[i][3]) };
+    }
+  }
+  return null;
+}
+function sessioTanca_(token) {
+  if (!token) return { ok: true };
+  const h = hashToken_(String(token));
+  const s = fullaOCrea_('Sessions', ['Hash', 'Usuari', 'Codi', 'Rol', 'Creada', 'Caduca']);
+  const files = s.getDataRange().getValues();
+  for (let i = 1; i < files.length; i++) {
+    if (String(files[i][0]) === h) s.getRange(i + 1, 6).setValue(new Date(0));
+  }
+  return { ok: true };
+}
+// omple usuari i codi (o pin de recepció) a partir del token; el client mai els veu
+function resoldreToken_(r) {
+  const s = sessioBusca_(r.token);
+  if (!s) return { ok: false, error: 'La sessió ha caducat. Torna a entrar.', caducada: true };
+  if (s.rol === 'participant') { r.usuari = s.usuari; r.codi = s.codi; return null; }
+  if (s.rol === 'recepcio') { r.usuari = 'Recepció'; r.codi = String(cfg_().pin_admin); r.pin = String(cfg_().pin_admin); return null; }
+  const j = JUTGES_[normNom_(s.usuari).replace(/\s+/g, '')];
+  if (!j) return { ok: false, error: 'La sessió ha caducat. Torna a entrar.', caducada: true };
+  r.usuari = j.nom; r.codi = String(cfg_()[j.codi] || '');
+  return null;
+}
+// restaura la sessió: el mateix que inici, però sense demanar el codi
+function sessioRestaura_(r) {
+  const res = inici_(r);
+  if (!res || !res.ok) return res;
+  res.usuari = r.usuari;
+  if (!res.rol) res.codi = r.codi;   // participants: el codi el torna a posar el token; mai es guarda al dispositiu
+  return res;
 }
 
 /* ---------- samarretes i pagaments (recepció) ----------
