@@ -346,9 +346,9 @@ details.comf summary{cursor:pointer;font-weight:600;padding:6px 0}
 }
 /* barra de càrrega */
 .carregant{position:relative}
-.carregant::before{display:none;content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,transparent 0 35%,rgba(255,255,255,.3) 50%,transparent 65% 100%);background-size:250% 100%;background-repeat:no-repeat;animation:lpSheen 1s linear infinite}
+.carregant::before{display:block;content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,transparent 0 35%,rgba(255,255,255,.3) 50%,transparent 65% 100%);background-size:250% 100%;background-repeat:no-repeat;animation:lpSheen 1s linear infinite}
 @keyframes lpSheen{from{background-position:150% 0}to{background-position:-50% 0}}
-.carregant::after{display:none;content:"";position:absolute;left:0;right:0;bottom:-8px;height:4px;border-radius:4px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--groc) 30%,var(--groc) 70%,transparent) 0 0/40% 100% no-repeat,var(--linia);animation:lpBarra 1s ease-in-out infinite}
+.carregant::after{display:block;content:"";position:absolute;left:0;right:0;bottom:-8px;height:4px;border-radius:4px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--groc) 30%,var(--groc) 70%,transparent) 0 0/40% 100% no-repeat,var(--linia);animation:lpBarra 1s ease-in-out infinite}
 .carregant.fila-p::after,.carregant.nav-b::after{bottom:0}
 #carrTop{position:fixed;left:0;right:0;top:0;height:4px;z-index:9999;background:var(--linia);display:none}
 #carrTop.on{display:block}
@@ -1383,12 +1383,16 @@ function carregaFi(c) {
 /* escalfa el servidor mentre l'usuari escriu el nom (evita l'arrencada en fred d'Apps Script) */
 if (API) { try { fetch(API, { mode: 'no-cors', cache: 'no-store' }).catch(() => {}); } catch (e) {} }
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); }
-async function api(action, data) {
-  if (action === 'reaccionar') return api_(action, data);   // acció silenciosa
-  const c = carregaInici();
-  try { return await api_(action, data); } finally { carregaFi(c); }
-}
+/* totes les crides passen per aquí: barra superior i, si cal, animació al botó clicat.
+   Les crides de fons (refrescos automàtics) no mostren res. */
+const CRIDES_SILENCIOSES = ['reaccionar', 'avui', 'avisos', 'pantalla', 'final_classificacio'];
+async function api(action, data) { return api_(action, data); }
 async function api_(action, data) {
+  if (CRIDES_SILENCIOSES.includes(action)) return apiRaw_(action, data);
+  const c = carregaInici();
+  try { return await apiRaw_(action, data); } finally { carregaFi(c); }
+}
+async function apiRaw_(action, data) {
   const body = Object.assign({ action }, data || {});
   const tk = (() => { try { return localStorage.getItem('lpb_token'); } catch (e) { return null; } })();
   if (tk && !body.token && action !== 'inici' && action !== 'login') body.token = tk;
