@@ -2289,6 +2289,18 @@ function pintaFinzEstat() {
   $('#btnReobre').classList.toggle('hid', !ac);
   $('#btnReobre').textContent = 'Obre una nova final';
 }
+/* bloc de confirmació dels finalistes: Recepció ho pot confirmar i reconfirmar fins a la final */
+function blocConfirmaFinalistes(d) {
+  const cf = d.confirmada || {};
+  let h = `<div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 6px">Finalistes a confirmar</h3>`;
+  h += `<p class="muted" style="margin:0 0 8px">${cf.manual ? 'Confirmats manualment el ' + esc(cf.t) : (cf.tancada ? 'Confirmats automàticament al tancament (' + esc(cf.tancament) + ')' : 'Provisional: es confirmaran automàticament al tancament' + (cf.tancament ? ' (' + esc(cf.tancament) + ')' : ''))}. Pots editar la llista i tornar a confirmar.</p>`;
+  Object.keys(CATS).forEach(k => {
+    const cand = (d.candidats || {})[k] || []; if (!cand.length) return;
+    const seleccio = new Set(((d.cats[k] || {}).llista || []).map(x => x.codi));
+    h += `<details><summary>${esc(CATS[k])}</summary>` + cand.map(x => `<label class="fila"><input type="checkbox" data-cf="${esc(k)}" value="${esc(x.codi)}" ${seleccio.has(x.codi) ? 'checked' : ''}> <span class="pos">${x.pos}</span> <span class="nom">${esc(x.nom)}</span></label>`).join('') + `</details>`;
+  });
+  return h + `<button class="btn" id="btnFinConf" type="button" style="margin-top:10px">Confirma els finalistes</button></div>`;
+}
 function pintaFinalAdmin() {
   const d = finDades;
   if (!d) return;
@@ -2312,7 +2324,16 @@ function pintaFinalAdmin() {
     h += `<h3 style="margin:16px 0 4px">Ranking de la final · ${esc(CATS[k])}</h3>`;
     h += c.ordre.map(x => `<div class="fila ${x.fetes && x.pos <= 3 ? 'fin' : ''}"><span class="pos">${x.pos}</span><span class="nom">${esc(x.nom)}${x.empat ? ' <span class="muted">(empat)</span>' : ''}</span><span class="n">${x.total}</span></div>`).join('');
   });
-  $('#finalList').innerHTML = h;
+  $('#finalList').innerHTML = blocConfirmaFinalistes(d) + h;
+  const bc = $('#btnFinConf');
+  if (bc) bc.onclick = async () => {
+    const cats = {};
+    Object.keys(CATS).forEach(k => { cats[k] = [...document.querySelectorAll(`input[data-cf="${k}"]:checked`)].map(i => i.value); });
+    $('#finMsg').textContent = 'Desant…';
+    const r = await api('admin_final_confirma', { pin, cats });
+    if (r.ok) { finDades = r; $('#finMsg').textContent = 'Finalistes confirmats'; pintaFinalAdmin(); }
+    else $('#finMsg').textContent = r.error || 'Error';
+  };
   document.querySelectorAll('#finalList select[data-fc]').forEach(sel => sel.onchange = async () => {
     // feedback immediat: el canvi es veu a l'instant i només es reverteix si el servidor el rebutja
     const anterior = sel.dataset.prev || '';

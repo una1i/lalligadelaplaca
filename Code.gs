@@ -158,6 +158,7 @@ function routeInner_(r) {
     case 'admin_avis_guardar': return adminAvisGuardar_(r);
     case 'admin_avis_esborrar': return adminAvisEsborrar_(r);
     case 'admin_final_marcar': return adminFinalMarcar_(r);
+    case 'admin_final_confirma': return adminFinalConfirma_(r);
     case 'admin_final_punts': return adminFinalPunts_(r);
     case 'admin_dorsal': return adminDorsal_(r);
     case 'admin_final_finalitza': return adminFinalFinalitza_();
@@ -304,10 +305,29 @@ function qrObligatori_() {
   const v = cfg_().qr_obligatori;
   return String(v === undefined || v === '' ? 'si' : v).toLowerCase() !== 'no';
 }
+// data de Config: accepta dd/mm/aaaa (fi del dia a les 23:59) o ISO (aaaa-mm-ddThh:mm)
+function dataCfg_(v, fiDia) {
+  if (v === undefined || v === null || String(v).trim() === '') return null;
+  if (v instanceof Date) return v;
+  const s = String(v).trim(), m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), fiDia ? 23 : 0, fiDia ? 59 : 0, 0);
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? null : d;
+}
+// tancament: si Config «tancament» existeix (p. ex. 2027-01-28T22:00:00+01:00), manen les 22:00; si no, el final de «fi»
+function tancamentDate_() {
+  const c = cfg_();
+  return dataCfg_(c.tancament, false) || dataCfg_(c.fi, true);
+}
+function tancat_() {
+  const t = tancamentDate_();
+  return !!t && new Date() >= t;
+}
 function obert_() {
   const c = cfg_(), ara = new Date();
-  if (c.inici && ara < new Date(c.inici)) return false;
-  if (c.fi && ara > new Date(c.fi)) return false;
+  const ini = dataCfg_(c.inici, false);
+  if (ini && ara < ini) return false;
+  if (tancat_()) return false;
   return true;
 }
 
@@ -1454,12 +1474,22 @@ function finalRanking_() {
 function finalRankingCalc_() {
   const punts = finalPunts_(), res = finalResultats_();
   const q = classificacio_('', true);
+  const conf = finalConfirmada_();
+  // candidats: tota la classificatòria de cada categoria, per a la confirmació de Recepció
+  const candidats = {};
+  Object.keys(CATS).forEach(function (k) {
+    candidats[k] = (q.cats[k] || []).map(function (x) { return { codi: x.codi, nom: x.nom, pos: x.pos }; });
+  });
   // finalistes = els FINALISTES primers de cada categoria; el dorsal l'assigna l'organització
   const cats = {};
   let hiHa = false;
   Object.keys(CATS).forEach(function (k) {
     // passen els FINALISTES primers llocs; si hi ha empat al darrer lloc, entren tots els empatats
-    const llista = (q.cats[k] || []).filter(function (x) { return x.pos <= FINALISTES; }).map(function (x) {
+    const seleccio = conf && conf.cats && conf.cats[k];
+    const esFinalista = function (x) {
+      return seleccio ? seleccio.indexOf(x.codi) >= 0 : x.pos <= FINALISTES;   // confirmació manual, o automàtica (6 primers + empats)
+    };
+    const llista = (q.cats[k] || []).filter(esFinalista).map(function (x) {
       const codi = x.codi;
       const rv = res[codi] || {};
       let total = 0, tops = 0, zones = 0, fetes = 0;
@@ -1485,7 +1515,27 @@ function finalRankingCalc_() {
     cats[k] = { ordre: ord, llista: llista };
   });
   const cf = cfg_();
-  return { ok: true, punts: punts, maxVies: FINAL_MAX_VIES, hiHa: hiHa, cats: cats, acabada: cf.final_acabada === 'si', acabadaT: String(cf.final_acabada_t || '') };
+  const confirmada = {
+    manual: !!conf, t: conf ? conf.t : '', tancada: tancat_(), tancament: tancamentDate_() ? Utilities.formatDate(tancamentDate_(), 'Europe/Madrid', 'dd/MM/yyyy HH:mm') : ''
+  };
+  return { ok: true, punts: punts, maxVies: FINAL_MAX_VIES, hiHa: hiHa, cats: cats, candidats: candidats, confirmada: confirmada, acabada: cf.final_acabada === 'si', acabadaT: String(cf.final_acabada_t || '') };
+}
+// confirmació manual dels finalistes (Config «final_confirmada», JSON {cats:{cat:[codis]}, t})
+function finalConfirmada_() {
+  try { const v = cfg_().final_confirmada; if (!v) return null; const o = JSON.parse(String(v)); return o && o.cats ? o : null; } catch (e) { return null; }
+}
+// Recepció confirma o reconfirma els finalistes de cada categoria (es pot repetir fins a la final)
+function adminFinalConfirma_(r) {
+  if (finalAcabada_()) return { ok: false, error: 'La final ja està finalitzada' };
+  const entrada = r.cats || {}, valid = {};
+  const clas = classificacio_('', true);
+  Object.keys(CATS).forEach(function (k) {
+    const permesos = (clas.cats[k] || []).map(function (x) { return x.codi; });
+    valid[k] = (Array.isArray(entrada[k]) ? entrada[k] : []).map(function (c) { return String(c).trim().toUpperCase(); })
+      .filter(function (c, i, a) { return permesos.indexOf(c) >= 0 && a.indexOf(c) === i; });
+  });
+  setCfg_('final_confirmada', JSON.stringify({ cats: valid, t: Utilities.formatDate(new Date(), 'Europe/Madrid', 'dd/MM/yyyy HH:mm') }));
+  return finalRanking_();
 }
 
 // versió pública: sense codis (el codi és la clau d'accés)
