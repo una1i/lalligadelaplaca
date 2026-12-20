@@ -1478,17 +1478,17 @@ function finalRankingCalc_() {
   // candidats: tota la classificatòria de cada categoria, per a la confirmació de Recepció
   const candidats = {};
   Object.keys(CATS).forEach(function (k) {
-    candidats[k] = (q.cats[k] || []).map(function (x) { return { codi: x.codi, nom: x.nom, pos: x.pos }; });
+    // prov = proposta inicial (6 primers, o empats al darrer lloc); Recepció la pot canviar
+    candidats[k] = (q.cats[k] || []).map(function (x) { return { codi: x.codi, nom: x.nom, pos: x.pos, prov: x.pos <= FINALISTES }; });
   });
   // finalistes = els FINALISTES primers de cada categoria; el dorsal l'assigna l'organització
   const cats = {};
   let hiHa = false;
   Object.keys(CATS).forEach(function (k) {
     // passen els FINALISTES primers llocs; si hi ha empat al darrer lloc, entren tots els empatats
+    // només són finalistes els confirmats per Recepció; abans, el llistat és provisional
     const seleccio = conf && conf.cats && conf.cats[k];
-    const esFinalista = function (x) {
-      return seleccio ? seleccio.indexOf(x.codi) >= 0 : x.pos <= FINALISTES;   // confirmació manual, o automàtica (6 primers + empats)
-    };
+    const esFinalista = function (x) { return !!seleccio && seleccio.indexOf(x.codi) >= 0; };
     const llista = (q.cats[k] || []).filter(esFinalista).map(function (x) {
       const codi = x.codi;
       const rv = res[codi] || {};
@@ -1516,7 +1516,7 @@ function finalRankingCalc_() {
   });
   const cf = cfg_();
   const confirmada = {
-    manual: !!conf, t: conf ? conf.t : '', tancada: tancat_(), tancament: tancamentDate_() ? Utilities.formatDate(tancamentDate_(), 'Europe/Madrid', 'dd/MM/yyyy HH:mm') : ''
+    confirmada: !!conf, t: conf ? conf.t : '', tancada: tancat_(), tancament: tancamentDate_() ? Utilities.formatDate(tancamentDate_(), 'Europe/Madrid', 'dd/MM/yyyy HH:mm') : ''
   };
   return { ok: true, punts: punts, maxVies: FINAL_MAX_VIES, hiHa: hiHa, cats: cats, candidats: candidats, confirmada: confirmada, acabada: cf.final_acabada === 'si', acabadaT: String(cf.final_acabada_t || '') };
 }
@@ -1534,8 +1534,24 @@ function adminFinalConfirma_(r) {
     valid[k] = (Array.isArray(entrada[k]) ? entrada[k] : []).map(function (c) { return String(c).trim().toUpperCase(); })
       .filter(function (c, i, a) { return permesos.indexOf(c) >= 0 && a.indexOf(c) === i; });
   });
+  // avís només als que són nous a la final (no es repeteix si Recepció reconfirma)
+  const abans = finalConfirmada_(), jaHi = {};
+  if (abans) Object.keys(abans.cats).forEach(function (k) { (abans.cats[k] || []).forEach(function (c) { jaHi[c] = true; }); });
   setCfg_('final_confirmada', JSON.stringify({ cats: valid, t: Utilities.formatDate(new Date(), 'Europe/Madrid', 'dd/MM/yyyy HH:mm') }));
+  const nous = [];
+  Object.keys(valid).forEach(function (k) { valid[k].forEach(function (c) { if (!jaHi[c]) nous.push({ codi: c, cat: k }); }); });
+  const nomDe = {};
+  participants_().forEach(function (p) { nomDe[p.codi] = p.nom; });
+  nous.forEach(function (x) {
+    avisaFinal_(x.codi, 'Ets a la final!', 'Enhorabona, ' + String(nomDe[x.codi] || '').split(' ')[0] + ': has passat a la final de ' + CATS[x.cat] + '. Consulta la pantalla de la final.');
+  });
   return finalRanking_();
+}
+// avís personal (Alertes): apareix a la pestanya d'avisos del participant
+function avisaFinal_(codi, titol, text) {
+  const s = fAlertes_();
+  s.appendRow([Utilities.getUuid().slice(0, 8), codi, new Date().toISOString(), 'Recepció', titol, text]);
+  neteja_(['ale']);
 }
 
 // versió pública: sense codis (el codi és la clau d'accés)

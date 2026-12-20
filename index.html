@@ -2292,14 +2292,14 @@ function pintaFinzEstat() {
 /* bloc de confirmació dels finalistes: Recepció ho pot confirmar i reconfirmar fins a la final */
 function blocConfirmaFinalistes(d) {
   const cf = d.confirmada || {};
-  let h = `<div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 6px">Finalistes a confirmar</h3>`;
-  h += `<p class="muted" style="margin:0 0 8px">${cf.manual ? 'Confirmats manualment el ' + esc(cf.t) : (cf.tancada ? 'Confirmats automàticament al tancament (' + esc(cf.tancament) + ')' : 'Provisional: es confirmaran automàticament al tancament' + (cf.tancament ? ' (' + esc(cf.tancament) + ')' : ''))}. Pots editar la llista i tornar a confirmar.</p>`;
+  let h = `<div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 6px">Finalistes</h3>`;
+  h += `<p class="muted" style="margin:0 0 8px">${cf.confirmada ? 'Confirmats a Recepció el ' + esc(cf.t) + '. Pots editar la llista i tornar a confirmar; només s\'avisa als finalistes nous.' : 'Llistat provisional: no és oficial fins que Recepció el confirma. La classificatòria tanca a les ' + esc(cf.tancament || '') + '.'}</p>`;
   Object.keys(CATS).forEach(k => {
     const cand = (d.candidats || {})[k] || []; if (!cand.length) return;
     const seleccio = new Set(((d.cats[k] || {}).llista || []).map(x => x.codi));
-    h += `<details><summary>${esc(CATS[k])}</summary>` + cand.map(x => `<label class="fila"><input type="checkbox" data-cf="${esc(k)}" value="${esc(x.codi)}" ${seleccio.has(x.codi) ? 'checked' : ''}> <span class="pos">${x.pos}</span> <span class="nom">${esc(x.nom)}</span></label>`).join('') + `</details>`;
+    h += `<details open><summary>${esc(CATS[k])}</summary>` + cand.map(x => `<label class="fila"><input type="checkbox" data-cf="${esc(k)}" value="${esc(x.codi)}" ${(seleccio.has(x.codi) || (!cf.confirmada && x.prov)) ? 'checked' : ''}> <span class="pos">${x.pos}</span> <span class="nom">${esc(x.nom)}</span></label>`).join('') + `</details>`;
   });
-  return h + `<button class="btn" id="btnFinConf" type="button" style="margin-top:10px">Confirma els finalistes</button></div>`;
+  return h + `<button class="btn" id="btnFinConf" type="button" style="margin-top:10px">Confirma els finalistes i avisa'ls</button></div>`;
 }
 function pintaFinalAdmin() {
   const d = finDades;
@@ -2310,7 +2310,7 @@ function pintaFinalAdmin() {
   Object.keys(CATS).forEach(k => {
     const c = d.cats[k]; if (!c) return;
     h += `<h3 style="margin:20px 0 6px">${esc(CATS[k])}</h3>`;
-    if (!c.llista.length) { h += '<p class="muted">Sense finalistes</p>'; return; }
+    if (!c.llista.length) { h += '<p class="muted">Pendent de confirmar a Recepció</p>'; return; }
     c.llista.forEach(x => {
       const triades = Object.keys(x.res).filter(v => x.res[v]).length;
       h += `<div class="fcard"><div class="fcap"><input class="dorin" data-dc="${esc(x.codi)}" value="${x.dorsal === '—' ? '' : esc(x.dorsal)}" maxlength="6" placeholder="Dorsal" aria-label="Dorsal de ${esc(x.nom)}"><span class="nom">${esc(x.nom)}</span><span class="fpts">${x.total} pts</span></div><div class="fvies">`;
