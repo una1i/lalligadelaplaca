@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="dns-prefetch" href="https://res.cloudinary.com">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&display=swap"></noscript>
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="icon" id="fav" type="image/png" sizes="192x192" href="icon-192.png">
 <title>Lliga de la Placa · La Panxa del Bou</title>
-<script>try{var u=JSON.parse(localStorage.getItem('lpb_ui')||'{}');var d=document.documentElement;d.dataset.theme=u.tema==='clar'?'light':'dark';d.dataset.text=u.text||'normal';}catch(e){}</script>
+<script>try{var u=JSON.parse(localStorage.getItem('lpb_ui')||'{}');var d=document.documentElement;d.dataset.theme=(u.tema||'clar')==='clar'?'light':'dark';d.dataset.text=u.text||'normal';}catch(e){}</script>
 <style>
 :root{--groc:#FFC700;--grad:#FFC700;--gt:#FFC700;--on:#000;
 --groc-t:rgba(255,199,0,.14);--groc-t2:rgba(255,199,0,.24);
@@ -761,7 +761,8 @@ input:focus,select:focus,textarea:focus{border-color:#a8a8a8}
 .btn{background:var(--groc);color:#000;border-radius:8px;font-weight:600}
 .btn.sec{background:transparent;color:var(--text);border:1px solid var(--linia);border-radius:8px}
 .av{box-shadow:0 0 0 2px #000,0 0 0 3.5px var(--groc)}
-.tabbar{background:#000;border-top:1px solid var(--linia);box-shadow:none}
+:root:not([data-theme=light]) .tabbar{background:#000}
+.tabbar{border-top:1px solid var(--linia);box-shadow:none}
 :root:not([data-theme=light]) .tabbar{background:#000}
 .tabbar button{font-family:inherit;font-weight:500;font-size:.7em;color:#8e8e8e}
 .tabbar button.on{color:#fff;background:transparent}
@@ -892,6 +893,13 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
 .av-act .btn.mini{margin:0}
 .av-cap{padding:0 12px 12px;font-size:14px}
 .av-cap b{font-weight:700}
+/* estètica clara per defecte (blanc + groc), com la maqueta */
+:root[data-theme=light] body{background:#fff}
+:root[data-theme=light] .card{background:#fff;border:1px solid #e6ecef;box-shadow:0 2px 10px rgba(11,19,23,.06);border-radius:16px}
+:root[data-theme=light] .tabbar button.on{background:transparent;color:var(--text)}
+:root[data-theme=light] .tabbar button.on::before{content:"";position:absolute;top:-7px;left:24%;right:24%;height:3px;border-radius:0 0 3px 3px;background:var(--groc)}
+:root[data-theme=light] .tabbar button.on svg{stroke:var(--text)}
+:root[data-theme=light] .pag h2:first-child{font-size:1.7em;font-weight:800;font-style:normal;letter-spacing:-.2px}
 </style>
 
 </head>
@@ -1372,7 +1380,7 @@ const LS = {
   get(k) { try { return JSON.parse(localStorage.getItem('lpb_c_' + k)); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem('lpb_c_' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const UI = Object.assign({ tema: 'fosc', text: 'normal', inici: 'inici', directe: 'si' }, (() => { try { return JSON.parse(localStorage.getItem('lpb_ui')) || {}; } catch (e) { return {}; } })());
+const UI = Object.assign({ tema: 'clar', text: 'normal', inici: 'inici', directe: 'si' }, (() => { try { return JSON.parse(localStorage.getItem('lpb_ui')) || {}; } catch (e) { return {}; } })());
 function aplicaUI() {
   setTimeout(() => { if (typeof posaLogos === 'function') posaLogos(); }, 0);
   document.documentElement.dataset.theme = UI.tema === 'clar' ? 'light' : 'dark';
