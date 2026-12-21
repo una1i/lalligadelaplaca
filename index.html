@@ -752,7 +752,8 @@ html.tv:hover .tvbts{opacity:1}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-weight:400}
 h1,h2,h3{font-style:normal;font-weight:600;letter-spacing:0}
 h2{font-size:1.2em}
-header.top{border-bottom:1px solid var(--linia);background:#000}
+:root:not([data-theme=light]) header.top{border-bottom:1px solid var(--linia);background:#000}
+header.top{border-bottom:1px solid var(--linia)}
 .card{background:#000;border:1px solid var(--linia);border-radius:10px}
 .tile{background:#000;border:1px solid var(--linia);border-radius:12px}
 .acc-card .tile{background:#000}
@@ -894,6 +895,9 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
 .av-cap{padding:0 12px 12px;font-size:14px}
 .av-cap b{font-weight:700}
 /* estètica clara per defecte (blanc + groc), com la maqueta */
+:root[data-theme=light] header.top{background:#fff}
+:root[data-theme=light] input,:root[data-theme=light] select,:root[data-theme=light] textarea{background:#f4f7f9;color:#0b1317;border-color:#d5dfe5}
+:root[data-theme=light] input::placeholder,:root[data-theme=light] textarea::placeholder{color:#7d8f97}
 :root[data-theme=light] body{background:#fff}
 :root[data-theme=light] .card{background:#fff;border:1px solid #e6ecef;box-shadow:0 2px 10px rgba(11,19,23,.06);border-radius:16px}
 :root[data-theme=light] .tabbar button.on{background:transparent;color:var(--text)}
