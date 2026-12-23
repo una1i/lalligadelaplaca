@@ -895,6 +895,14 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
 .av-cap{padding:0 12px 12px;font-size:14px}
 .av-cap b{font-weight:700}
 /* estètica clara per defecte (blanc + groc), com la maqueta */
+.tabbar button.tabx{display:none!important}
+.acc-rapid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.acc-btn{text-align:left;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:84px}
+.acc-btn b{font-size:1em}
+.acc-btn span{font-size:.78em;color:var(--muted);line-height:1.25}
+:root[data-theme=light] .acc-btn{background:#fff}
+:root[data-theme=light] .acc-btn:first-child{background:var(--groc);border-color:var(--groc)}
+:root[data-theme=light] .acc-btn:first-child span{color:#0b1317}
 :root[data-theme=light] header.top{background:#fff}
 :root[data-theme=light] input,:root[data-theme=light] select,:root[data-theme=light] textarea{background:#f4f7f9;color:#0b1317;border-color:#d5dfe5}
 :root[data-theme=light] input::placeholder,:root[data-theme=light] textarea::placeholder{color:#7d8f97}
@@ -955,6 +963,11 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
 
   <!-- RESUM (pàgina d'inici) -->
   <section id="vInici" class="hid pag">
+    <div class="acc-rapid" id="accRapid">
+      <button type="button" class="card acc-btn" id="accVia"><b>Escanejar via</b><span>Apunta una via amb el QR</span></button>
+      <button type="button" class="card acc-btn" data-go="avui"><b>Avui</b><span>Vies d'avui i història</span></button>
+      <button type="button" class="card acc-btn" data-go="avisos"><b>Activitat</b><span>Avisos i novetats</span></button>
+    </div>
     <div id="iRivalCard" class="hid"></div>
     <div class="ig-stories" id="iStories"></div>
     <div id="iFeed"></div>
@@ -1337,11 +1350,11 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
 <div class="printArea" id="printArea" aria-hidden="true"></div>
 <nav class="tabbar hid" id="nav" aria-label="Apartats">
     <button data-go="inici" id="nInici"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg><span>Inici</span></button>
-    <button data-go="vies" id="nVies" class="hid"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/></svg><span>Vies</span></button>
-    <button data-go="classificacio" id="nRank"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Cerca</span></button>
-    <button type="button" id="nEsc" class="nav-add" aria-label="Escanejar QR per apuntar una via"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>Via</span></button>
-    <button data-go="avisos" id="nAvisos" class="hid"><svg viewBox="0 0 24 24"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z"/></svg><span>Activitat</span><i class="dot hid" id="dotAv"></i></button>
-    <button data-go="avui" id="nAvui"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Avui</span></button>
+    <button data-go="vies" id="nVies" class="hid"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/></svg><span>Els meus blocs</span></button>
+    <button data-go="classificacio" id="nRank"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Classificació</span></button>
+    <button type="button" id="nEsc" class="nav-add tabx" aria-label="Escanejar QR per apuntar una via"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>Via</span></button>
+    <button data-go="avisos" id="nAvisos" class="hid tabx"><svg viewBox="0 0 24 24"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z"/></svg><span>Activitat</span><i class="dot hid" id="dotAv"></i></button>
+    <button data-go="avui" id="nAvui" class="tabx"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Avui</span></button>
     <button data-go="personalitzacio" id="nPerso"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Perfil</span></button>
   </nav>
 <footer><img data-logo="lliga" class="lg" alt="La lliga de la Placa"><span class="sep"></span><img data-logo="px3" class="px3" alt="La Panxa del Bou"></footer>
@@ -2142,6 +2155,12 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target && e.target.id === 'iCerca') pintaCerca(e.target.value); });
 $('#iFinal').onclick = () => activaAdmin('final');
 $('#btnAdmInici') && ($('#btnAdmInici').onclick = () => pintaInici());
+/* accessos ràpids d'Inici */
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#accRapid [data-go]');
+  if (b) { location.hash = '#' + b.dataset.go; return; }
+  if (e.target.closest && e.target.closest('#accVia')) { const n = $('#nEsc'); if (n) n.click(); }
+});
 
 
 // menú d'admin en dos nivells: grup (Participants, Competició, Comunitat) i funcions dins del grup
