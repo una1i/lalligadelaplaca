@@ -903,8 +903,8 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
 .acc-btn b{font-size:1em}
 .acc-btn span{font-size:.78em;color:var(--muted);line-height:1.25}
 :root[data-theme=light] .acc-btn{background:#fff}
-:root[data-theme=light] .acc-btn:first-child{background:var(--groc);border-color:var(--groc)}
-:root[data-theme=light] .acc-btn:first-child span{color:#0b1317}
+:root[data-theme=light] #accRapid .acc-btn:first-child{background:var(--groc);border-color:var(--groc)}
+:root[data-theme=light] #accRapid .acc-btn:first-child span{color:#0b1317}
 :root[data-theme=light] header.top{background:#fff}
 :root[data-theme=light] input,:root[data-theme=light] select,:root[data-theme=light] textarea{background:#f4f7f9;color:#0b1317;border-color:#d5dfe5}
 :root[data-theme=light] input::placeholder,:root[data-theme=light] textarea::placeholder{color:#7d8f97}
@@ -1158,60 +1158,39 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
       <button class="btn sec mini" id="btnProbRef" type="button" style="margin-top:8px">Actualitza</button>
     </div>
     <div id="aInici" class="hid">
-      <h2 style="margin:0 0 10px">Recepció</h2>
       <div class="card" style="margin-bottom:14px">
-        <h3 class="acc-h" style="margin:0 0 8px">Incidències</h3>
-        <div id="incGrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"></div>
+        <h3 class="acc-h" style="margin:0 0 4px">Incidències</h3>
+        <p class="muted" id="incResum" style="margin:0 0 8px"></p>
+        <div id="incLlista"></div>
       </div>
-      <div class="card" style="margin-bottom:14px">
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px" id="iCats"></div>
-        <div id="iClass"></div>
-        <input id="iCerca" placeholder="Cerca qualsevol participant" autocomplete="off" style="width:100%;margin-top:10px">
-        <div id="iCercaRes"></div>
-      </div>
-      <div class="card" style="margin-bottom:14px">
-        <h3 class="acc-h" style="margin:0 0 8px">Vies</h3>
-        <div id="iVies"></div>
-      </div>
-      <div class="card" style="margin-bottom:14px">
-        <h3 class="acc-h" style="margin:0 0 8px">Final</h3>
-        <p class="muted" style="margin:0 0 8px">Durant la classificatòria, els finalistes són provisionals. Després de les 22:00 del 28 de gener, Recepció els confirma.</p>
-        <button class="btn" id="iFinal" type="button">Gestiona la final</button>
-      </div>
-      <div class="card">
-        <h3 class="acc-h" style="margin:0 0 8px">Funcions</h3>
-        <div class="fun-grid">
-          <button type="button" class="btn sec" data-go="part">Participants</button>
-          <button type="button" class="btn sec" data-go="sam">Samarretes i pagaments</button>
-          <button type="button" class="btn sec" data-go="vies">Info vies i QR</button>
-          <button type="button" class="btn sec" data-go="fin">Finalistes</button>
-          <button type="button" class="btn sec" data-go="final">La final</button>
-          <button type="button" class="btn sec" data-go="dip">Recull finals</button>
-          <button type="button" class="btn sec" data-go="avis">Avisos</button>
-          <button type="button" class="btn sec" data-go="rep">Repte</button>
-          <button type="button" class="btn sec" data-go="num">Números</button>
-        </div>
+      <div class="fun-grid">
+        <button type="button" class="card acc-btn" data-go="part"><b>Participants</b><span id="hPart"></span></button>
+        <button type="button" class="card acc-btn" data-go="vies"><b>Vies</b><span id="hVies"></span></button>
+        <button type="button" class="card acc-btn" data-go="lliga"><b>Lliga</b><span id="hLliga"></span></button>
+        <button type="button" class="card acc-btn" data-go="final"><b>Final</b><span id="hFinal"></span></button>
       </div>
     </div>
     <div class="achips" id="achips">
       <button type="button" id="btnAdmInici" class="btn sec mini">‹ Inici</button>
-      <button data-a="part" data-g="part" class="on">Participants</button>
+      <button data-a="part" data-g="part" class="on">Llista</button>
       <button data-a="sam" data-g="part">Samarretes i pagaments</button>
-      <button data-a="vies" data-g="part">Info vies i QR</button>
-      <button data-a="fin" data-g="comp">Finalistes</button>
-      <button data-a="final" data-g="comp">Final</button>
-      <button data-a="dip" data-g="comp">Recull Finals</button>
-      <button data-a="avis" data-g="com">Avisos</button>
-      <button data-a="rep" data-g="com">Repte</button>
-      <button data-a="num" data-g="com">Números</button>
+      <button data-a="vies" data-g="vies">Informació i QR</button>
+      <button data-a="rep" data-g="vies">Reptes</button>
+      <button data-a="fin" data-g="lliga">Classificatòries</button>
+      <button data-a="avis" data-g="lliga">Avisos</button>
+      <button data-a="num" data-g="lliga">Números</button>
+      <button data-a="final" data-g="final">La final</button>
+      <button data-a="dip" data-g="final">Recull finals</button>
     </div>
     <div id="aPart">
+      <div class="hid" id="blocCrear">
       <h2>Nous participants</h2>
       <select id="nCat"></select>
       <textarea id="nNoms" placeholder="Un nom per línia" style="margin-top:8px"></textarea>
       <button class="btn" id="btnCrear">Crear i generar codis</button>
       <div class="err" id="crearErr"></div>
       <div id="creats"></div>
+      </div>
       <h2 style="margin-top:22px">Llista</h2>
       <p class="muted" id="resumPart" style="margin:0 0 8px"></p>
       <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><input id="fPart" placeholder="Cerca per nom o codi" autocomplete="off" style="flex:1;min-width:180px"><button class="btn sec mini" id="btnCsv">Copiar llista</button></div>
@@ -2092,7 +2071,7 @@ async function entraAdmin() {
   if (API && !window.lpbWarm) window.lpbWarm = setInterval(() => { try { fetch(API, { mode: 'no-cors', cache: 'no-store' }).catch(() => {}); } catch (e) {} }, 240000);
   const r = await api('admin_participants', { pin });
   if (!r.ok) { pin = ''; sessionStorage.removeItem('lpb_pin'); $('#pinErr').textContent = r.error; vistes('#vAdminPin'); return; }
-  vistes('#vAdmin'); pintaLlista(r.llista); pintaResumAdmin(r.llista); pintaInici();
+  vistes('#vAdmin'); pintaLlista(r.llista); pintaResumAdmin(r.llista); pintaIniciRecepcio();
 }
 // resum d'avui per a l'organització: participants, pagaments pendents i vies fetes
 function pintaResumAdmin(l) {
@@ -2108,7 +2087,7 @@ function admSecciona(on) {
   ['part', 'sam', 'vies', 'fin', 'final', 'dip', 'avis', 'rep', 'num'].forEach(k => show('#a' + k[0].toUpperCase() + k.slice(1), false));
   show('#aProb', false); show('#achips', !on); show('#aInici', on);
 }
-async function pintaInici() {
+async function pintaIniciRecepcio() {
   admSecciona(true);
   $('#admTitol').textContent = 'Recepció';
   const [p, sm, cl] = await Promise.all([api('admin_participants', { pin }), api_('admin_samarretes', { pin }), api_('classificacio', { codi: '' })]);
@@ -2116,52 +2095,42 @@ async function pintaInici() {
   iniDades = { llista: p.llista || [], samCodis: new Set(((sm && sm.llista) || []).map(x => x.codi)), cats: (cl && cl.cats) || {} };
   if (!Object.keys(infoVies).length) await carregaVies();
   if (!iniCat) iniCat = Object.keys(CATS)[0];
-  pintaIncidencies(); pintaCats(); pintaCerca(''); pintaVies();
+  pintaIncidencies(); pintaAreas();
 }
 function pintaIncidencies() {
   const l = iniDades.llista;
-  const inc = [
-    ['No pagats', l.filter(x => !x.pagat), 'part'],
-    ['Sense samarreta', l.filter(x => !iniDades.samCodis.has(x.codi)), 'sam'],
-    ['Sense categoria', l.filter(x => !x.cat), 'part']
-  ];
-  $('#incGrid').innerHTML = inc.map(([t, arr, go]) => `<button type="button" class="card" data-go="${go}" style="text-align:left;padding:10px;cursor:pointer"><div class="muted" style="font-size:.85em">${esc(t)}</div><div style="font-size:1.6em;font-weight:800;${arr.length ? 'color:var(--groc)' : ''}">${arr.length}</div></button>`).join('');
+  const pend = l.filter(x => !x.pagat).length;
+  const items = [];
+  l.forEach(x => {
+    const tags = [];
+    if (!x.pagat) tags.push('No pagat');
+    if (!iniDades.samCodis.has(x.codi)) tags.push('Sense samarreta');
+    if (!x.cat) tags.push('Sense categoria');
+    if (tags.length) items.push({ x, tags });
+  });
+  $('#incResum').textContent = items.length ? items.length + ' participants amb alguna incidència' : 'Cap incidència';
+  $('#incLlista').innerHTML = items.length ? items.map(i => `<button type="button" class="fila" data-fitxa="${esc(i.x.codi)}" style="width:100%;text-align:left;cursor:pointer"><span class="nom">${esc(i.x.nom)}</span><span class="n">${i.tags.map(esc).join(' · ')}</span></button>`).join('') : '<p class="muted">Tot en ordre.</p>';
 }
-function pintaCats() {
-  $('#iCats').innerHTML = Object.keys(CATS).map(k => `<button type="button" class="btn ${k === iniCat ? '' : 'sec'} mini" data-icat="${k}">${esc(CATS[k])}</button>`).join('');
-  const llista = (iniDades.cats[iniCat] || []);
-  $('#iClass').innerHTML = llista.length ? llista.map(x => `<div class="fila ${x.pos <= 6 ? 'fin' : ''}"><span class="pos">${x.pos}</span><span class="nom">${esc(x.nom)}</span><span class="n">${x.vies} vies</span></div>`).join('') : '<p class="muted">Sense participants en aquesta categoria</p>';
-}
-function pintaCerca(q) {
-  q = q.trim().toLowerCase();
-  const res = q ? iniDades.llista.filter(x => (x.nom + ' ' + x.codi).toLowerCase().includes(q)).slice(0, 30) : [];
-  $('#iCercaRes').innerHTML = res.map(x => `<div class="fila"><span class="nom">${esc(x.nom)}</span><span class="n">${esc(CATS[x.cat] || x.cat || '—')} · ${x.vies} vies</span></div>`).join('') || (q ? '<p class="muted">Cap resultat</p>' : '');
-}
-function pintaVies() {
+function pintaAreas() {
   const l = iniDades.llista;
-  let h = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px">';
-  for (let n = 1; n <= NUM_VIES; n++) {
-    const fets = l.filter(x => (x.fetes || []).includes(n));
-    const nom = (infoVies[n] && infoVies[n].nom) || 'Sense nom';
-    h += `<button type="button" class="card" data-ivia="${n}" style="text-align:left;padding:8px;cursor:pointer"><b>Via ${n}</b><div class="muted" style="font-size:.85em">${esc(nom)}</div><div>${fets.length ? fets.length + ' encadenades' : '<span class="muted">Falta</span>'}</div></button>`;
-  }
-  $('#iVies').innerHTML = h + '</div><div id="iViaDet" style="margin-top:10px"></div>';
+  const pend = l.filter(x => !x.pagat).length;
+  $('#hPart').textContent = l.length + ' participants · ' + pend + ' sense pagar';
+  $('#hVies').textContent = NUM_VIES + ' vies';
+  $('#hLliga').textContent = 'Classificatòries, avisos i números';
+  $('#hFinal').textContent = 'Jutges, finalistes i final';
 }
-function detallVia(n) {
-  const fets = iniDades.llista.filter(x => (x.fetes || []).includes(n));
-  $('#iViaDet').innerHTML = `<h3 class="acc-h">Via ${n}</h3>` + (fets.length ? fets.map(x => `<div class="fila"><span class="nom">${esc(x.nom)}</span><span class="n">${esc(CATS[x.cat] || '')}</span></div>`).join('') : '<p class="muted">Encara ningú no l\'ha encadenada</p>') + `<button type="button" class="btn sec mini" data-go="vies" style="margin-top:8px">Veure QR i info de la via</button>`;
-}
+document.addEventListener('click', e => {
+  const f = e.target.closest && e.target.closest('#incLlista [data-fitxa]');
+  if (f) { obreFitxa(f.dataset.fitxa); }
+});
 document.addEventListener('click', e => {
   const go = e.target.closest && e.target.closest('#aInici [data-go]');
   if (go) { activaAdmin(go.dataset.go); return; }
   const c = e.target.closest && e.target.closest('#aInici [data-icat]');
-  if (c) { iniCat = c.dataset.icat; pintaCats(); return; }
   const v = e.target.closest && e.target.closest('#aInici [data-ivia]');
   if (v) { detallVia(+v.dataset.ivia); return; }
 });
-document.addEventListener('input', e => { if (e.target && e.target.id === 'iCerca') pintaCerca(e.target.value); });
-$('#iFinal').onclick = () => activaAdmin('final');
-$('#btnAdmInici') && ($('#btnAdmInici').onclick = () => pintaInici());
+$('#btnAdmInici') && ($('#btnAdmInici').onclick = () => pintaIniciRecepcio());
 /* accessos ràpids d'Inici */
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('#accRapid [data-go]');
@@ -2174,13 +2143,13 @@ document.addEventListener('click', e => {
 function activaAdmin(key) {
   admSecciona(false);
   const grup = document.querySelector(`#achips [data-a="${key}"]`).dataset.g;
-  window.admGrup = grup; { const TIT = { com: 'Novetats', part: 'Participants', comp: 'Final' }; const h = $('#admTitol'); if (h) h.textContent = TIT[grup] || ''; }
+  window.admGrup = grup; { const TIT = { part: 'Participants', vies: 'Vies', lliga: 'Lliga', final: 'Final' }; const h = $('#admTitol'); if (h) h.textContent = TIT[grup] || ''; }
   document.querySelectorAll('#achips [data-a]').forEach(x => { x.classList.toggle('hid', x.dataset.g !== grup); x.classList.toggle('on', x.dataset.a === key); });
   ['part', 'fin', 'final', 'dip', 'avis', 'vies', 'num', 'rep', 'sam'].forEach(k => show('#a' + k[0].toUpperCase() + k.slice(1), key === k));
   if (key === 'sam') carregaSam();
   if (key === 'dip') carregaDiplomes();
   if (key === 'avis') carregaAvisosAdmin();
-  show('#aProb', grup === 'com'); if (grup === 'com') carregaProblemes();
+  show('#aProb', grup === 'lliga'); if (grup === 'lliga') carregaProblemes();
   if (key === 'num') carregaNumeros();
   if (key === 'rep') { api_('admin_repte', { pin, llista: true }).then(r => pintaRepteAdmin(r && r.reptes)); if (!$('#rpDia').value) { const t = new Date(); $('#rpDia').value = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); } $('#rpVia').innerHTML = Array.from({ length: NUM_VIES }, (_, i) => `<option value="${i + 1}">Via ${i + 1}${infoVies[i + 1] && infoVies[i + 1].nom ? ' · ' + esc(infoVies[i + 1].nom) : ''}</option>`).join(''); }
   if (key === 'vies') { carregaViesAdmin(); pintaQr(); }
@@ -2378,9 +2347,9 @@ document.addEventListener('DOMContentLoaded', () => { $('#btnProbRef').onclick =
 
 /* ---------- fletxes per canviar de pàgina (ordinador) ---------- */
 document.addEventListener('DOMContentLoaded', () => {
-  const ORDRE = ['com', 'part', 'comp'], SALT = { com: 'avis', part: 'part', comp: 'final' };
-  const mou = d => { const i = ORDRE.indexOf(window.admGrup || 'com'); const n = i + d; if (n < 0 || n >= ORDRE.length) return; activaAdmin(SALT[ORDRE[n]]); };
-  const estat = () => { const i = ORDRE.indexOf(window.admGrup || 'com'); $('#admPrev').disabled = i <= 0; $('#admNext').disabled = i >= ORDRE.length - 1; };
+  const ORDRE = ['part', 'vies', 'lliga', 'final'], SALT = { part: 'part', vies: 'vies', lliga: 'fin', final: 'final' };
+  const mou = d => { const i = ORDRE.indexOf(window.admGrup || 'part'); const n = i + d; if (n < 0 || n >= ORDRE.length) return; activaAdmin(SALT[ORDRE[n]]); };
+  const estat = () => { const i = ORDRE.indexOf(window.admGrup || 'part'); $('#admPrev').disabled = i <= 0; $('#admNext').disabled = i >= ORDRE.length - 1; };
   $('#admPrev').onclick = () => { mou(-1); estat(); };
   $('#admNext').onclick = () => { mou(1); estat(); };
   const h = $('#admTitol'), obs = new MutationObserver(estat);
@@ -2390,7 +2359,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* ---------- lliscar entre pàgines de l'organització ---------- */
 (function () {
-  const ORDRE = ['com', 'part', 'comp'], SALT = { com: 'avis', part: 'part', comp: 'final' };
+  const ORDRE = ['part', 'vies', 'lliga', 'final'], SALT = { part: 'part', vies: 'vies', lliga: 'fin', final: 'final' };
   let x0 = null, y0 = null, t0 = 0;
   const vA = document.getElementById('vAdmin');
   if (!vA) return;
@@ -2404,7 +2373,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const ok = Date.now() - t0 < 800;
     x0 = null;
     if (!ok || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
-    const i = ORDRE.indexOf(window.admGrup || 'com');
+    const i = ORDRE.indexOf(window.admGrup || 'part');
     const n = i + (dx < 0 ? 1 : -1);
     if (n < 0 || n >= ORDRE.length) return;
     activaAdmin(SALT[ORDRE[n]]);
