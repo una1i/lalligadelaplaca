@@ -1357,6 +1357,12 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
     <button data-go="avui" id="nAvui" class="tabx"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Avui</span></button>
     <button data-go="personalitzacio" id="nPerso"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Perfil</span></button>
   </nav>
+<nav class="tabbar hid" id="admNav" aria-label="Recepció">
+    <button type="button" data-adm="inici" id="aNInici"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg><span>Inici</span></button>
+    <button type="button" data-adm="part" id="aNPart"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20c-.5-2.4-1.8-4-3.8-4.9"/></svg><span>Participants</span></button>
+    <button type="button" data-adm="fin" id="aNComp"><svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M5 5H3v2a3 3 0 0 0 3 3M19 5h2v2a3 3 0 0 1-3 3M12 13v4M8 20h8"/></svg><span>Competició</span></button>
+    <button type="button" data-adm="avis" id="aNAvis"><svg viewBox="0 0 24 24"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z"/></svg><span>Avisos</span></button>
+  </nav>
 <footer><img data-logo="lliga" class="lg" alt="La lliga de la Placa"><span class="sep"></span><img data-logo="px3" class="px3" alt="La Panxa del Bou"></footer>
 </div>
 <div id="carrTop"><i></i></div>
@@ -1555,6 +1561,7 @@ function vistes(v) {
   const dins = !!jo && DINS.includes(v);
   show('#btnMenu', dins); show('#btnAv', dins); show('#nav', dins);
   show('#btnSortirA', v === '#vAdmin');
+  show('#admNav', v === '#vAdmin');
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.id === NAV_DE[v]));
   tancaMenu();
   show('#demoBanner', !API);
@@ -2097,12 +2104,21 @@ $('#btnPin').onclick = () => { pin = $('#pin').value.trim(); sessionStorage.setI
 $('#btnTornar').onclick = () => { location.hash = ''; ruta(); };
 /* ---------- pantalla inicial de Recepció ---------- */
 let iniDades = null, iniCat = null;
+function admNavMarca(k) {
+  document.querySelectorAll('#admNav button').forEach(b => b.classList.toggle('on', b.dataset.adm === k));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#admNav [data-adm]');
+  if (!b) return;
+  const k = b.dataset.adm;
+  if (k === 'inici') pintaInici(); else activaAdmin(k);
+});
 function admSecciona(on) {
   ['part', 'sam', 'vies', 'fin', 'final', 'dip', 'avis', 'rep', 'num'].forEach(k => show('#a' + k[0].toUpperCase() + k.slice(1), false));
   show('#aProb', false); show('#achips', !on); show('#aInici', on);
 }
 async function pintaInici() {
-  admSecciona(true);
+  admSecciona(true); admNavMarca('inici');
   $('#admTitol').textContent = 'Recepció';
   const [p, sm, cl] = await Promise.all([api('admin_participants', { pin }), api_('admin_samarretes', { pin }), api_('classificacio', { codi: '' })]);
   if (!p.ok) { $('#admResum .admres-txt').textContent = p.error || 'Error'; return; }
@@ -2166,6 +2182,7 @@ document.addEventListener('click', e => {
 // menú d'admin en dos nivells: grup (Participants, Competició, Comunitat) i funcions dins del grup
 function activaAdmin(key) {
   admSecciona(false);
+  admNavMarca(({ part: 'part', sam: 'part', vies: 'part', fin: 'fin', final: 'fin', dip: 'fin', avis: 'avis', rep: 'avis', num: 'avis' })[key] || '');
   const grup = document.querySelector(`#achips [data-a="${key}"]`).dataset.g;
   window.admGrup = grup; { const TIT = { com: 'Novetats', part: 'Participants', comp: 'Final' }; const h = $('#admTitol'); if (h) h.textContent = TIT[grup] || ''; }
   document.querySelectorAll('#achips [data-a]').forEach(x => { x.classList.toggle('hid', x.dataset.g !== grup); x.classList.toggle('on', x.dataset.a === key); });
