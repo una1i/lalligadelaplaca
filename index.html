@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ca" data-theme="dark" data-text="normal">
+<html lang="ca" data-theme="light" data-text="normal">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="icon" id="fav" type="image/png" sizes="192x192" href="icon-192.png">
 <title>Lliga de la Placa · La Panxa del Bou</title>
-<script>try{var u=JSON.parse(localStorage.getItem('lpb_ui')||'{}');var d=document.documentElement;d.dataset.theme=(u.tema||'clar')==='clar'?'light':'dark';d.dataset.text=u.text||'normal';}catch(e){}</script>
+<script>try{var u=JSON.parse(localStorage.getItem('lpb_ui')||'{}');var d=document.documentElement;d.dataset.theme='light';d.dataset.text=u.text||'normal';}catch(e){}</script>
 <style>
 :root{--groc:#FFC700;--grad:#FFC700;--gt:#FFC700;--on:#000;
 --groc-t:rgba(255,199,0,.14);--groc-t2:rgba(255,199,0,.24);
@@ -1043,7 +1043,6 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
     <div class="paper-cap"><h2>Personalització</h2></div>
     <div class="card pf"><span id="pfAvatar"></span><div style="flex:1;min-width:0"><b id="pfNomVal"></b><div class="muted" id="pfCatVal"></div></div><button class="btn mini sec" id="btnPerfil">Edita</button></div>
     <div class="card">
-      <div class="ajust"><span>Tema</span><div class="seg" id="segTema"><button data-v="fosc">Fosc</button><button data-v="clar">Clar</button></div></div>
       <div class="ajust"><span>Mida del text</span><div class="seg" id="segText"><button data-v="normal">Normal</button><button data-v="gran">Gran</button></div></div>
       <div class="ajust"><span>Activitat en directe</span><div class="seg" id="segDirecte"><button data-v="si">Sí</button><button data-v="no">No</button></div></div>
     </div>
@@ -1407,13 +1406,14 @@ const LS = {
 const UI = Object.assign({ tema: 'clar', text: 'normal', inici: 'inici', directe: 'si' }, (() => { try { return JSON.parse(localStorage.getItem('lpb_ui')) || {}; } catch (e) { return {}; } })());
 function aplicaUI() {
   setTimeout(() => { if (typeof posaLogos === 'function') posaLogos(); }, 0);
-  document.documentElement.dataset.theme = UI.tema === 'clar' ? 'light' : 'dark';
+  UI.tema = 'clar';
+  document.documentElement.dataset.theme = 'light';
   document.documentElement.dataset.text = UI.text;
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = UI.tema === 'clar' ? '#ffffff' : '#000000';
-  [['#segTema', UI.tema], ['#segText', UI.text], ['#segDirecte', UI.directe]].forEach(([id, v]) => document.querySelectorAll(id + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === v)));
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = '#ffffff';
+  [['#segText', UI.text], ['#segDirecte', UI.directe]].forEach(([id, v]) => document.querySelectorAll(id + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === v)));
 }
 function desaUI() { try { localStorage.setItem('lpb_ui', JSON.stringify(UI)); } catch (e) {} aplicaUI(); }
-[['#segTema', 'tema'], ['#segText', 'text'], ['#segDirecte', 'directe']].forEach(([id, k]) => $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return; UI[k] = b.dataset.v; desaUI(); });
+[['#segText', 'text'], ['#segDirecte', 'directe']].forEach(([id, k]) => $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return; UI[k] = b.dataset.v; desaUI(); });
 aplicaUI();
 /* menú lateral */
 function obreMenu() { document.body.classList.add('dopen'); }
