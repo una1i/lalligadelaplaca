@@ -1753,7 +1753,8 @@ function resoldreToken_(r) {
   const s = sessioBusca_(r.token);
   if (!s) return { ok: false, error: 'La sessió ha caducat. Torna a entrar.', caducada: true };
   if (s.rol === 'participant') { r.usuari = s.usuari; r.codi = s.codi; return null; }
-  if (s.rol === 'recepcio') { r.usuari = 'Recepció'; r.codi = String(cfg_().pin_admin); r.pin = String(cfg_().pin_admin); return null; }
+  // recepció: NO es toca r.codi (és el codi del participant que gestiona l'acció)
+  if (s.rol === 'recepcio') { r.usuari = 'Recepció'; r.pin = String(cfg_().pin_admin); return null; }
   const j = JUTGES_[normNom_(s.usuari).replace(/\s+/g, '')];
   if (!j) return { ok: false, error: 'La sessió ha caducat. Torna a entrar.', caducada: true };
   r.usuari = j.nom; r.codi = String(cfg_()[j.codi] || '');
