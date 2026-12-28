@@ -51,7 +51,7 @@ function setup() {
 }
 function codiJutge_() { return String(Math.floor(1000 + Math.random() * 9000)); }
 
-const VERSIO = 'v27 (sessió per dispositiu amb token)';
+const VERSIO = 'v28 (sessió per dispositiu · problemes · mapa · PIN a pagaments i samarretes · equipada estricta)';
 
 function doGet() {
   return ContentService.createTextOutput('Lliga de la placa: API activa · ' + VERSIO);
@@ -78,7 +78,7 @@ function doPost(e) {
 
 // accions que només llegeixen: no cal bloquejar res
 const LECTURES_ = ['login', 'inici', 'usuari_existeix', 'vies', 'classificacio', 'publicacions', 'final_classificacio', 'avisos', 'perfil_public', 'repte', 'comentaris', 'duel_llista', 'avui',
-  'pantalla', 'admin_participants', 'admin_tokens', 'admin_publicacions', 'admin_final', 'admin_avisos', 'admin_numeros', 'admin_export', 'admin_comentaris'];
+  'pantalla', 'admin_participants', 'admin_tokens', 'admin_publicacions', 'admin_final', 'admin_avisos', 'admin_numeros', 'admin_export', 'admin_comentaris', 'mapa', 'admin_problemes'];
 function esLectura_(r) {
   if (r.action === 'rival') return r.nom === undefined;
   if (r.action === 'admin_repte') return !!r.llista;
@@ -130,13 +130,19 @@ function routeInner_(r) {
     case 'duel_llista': return duelLlista_(r);
     case 'jutge_login': return jutgeLogin_(r);
     case 'jutge_marca': return jutgeMarca_(r);
+    case 'mapa': return { ok: true, mapa: mapa_() };
+    case 'reportar': return reportar_(r);
+  }
+  if (r.pin !== cfg_().pin_admin) return { ok: false, error: 'PIN incorrecte' };
+  switch (r.action) {
     case 'admin_samarretes': return adminSamarretesLlista_();
     case 'admin_samarreta_guardar': return adminSamarretaGuardar_(r);
     case 'admin_pagaments': return adminPagamentsLlista_();
     case 'admin_pagament_afegir': return adminPagamentAfegir_(r);
-  }
-  if (r.pin !== cfg_().pin_admin) return { ok: false, error: 'PIN incorrecte' };
-  switch (r.action) {
+    case 'admin_problemes': return adminProblemes_();
+    case 'admin_problema_estat': return adminProblemaEstat_(r);
+    case 'admin_mapa_guardar': return mapaGuardar_(r);
+    case 'admin_perfil_guardar': return adminPerfilGuardar_(r);
     case 'pantalla': return { ok: true, rank: classificacio_(''), fin: finalPublic_(), act: activitat_(), actAvui: activitatAvui_(), topIns: tvTopIns_(), repte: repteInfo_('') };
     case 'admin_participants': return adminParticipants_();
     case 'admin_numeros': return adminNumeros_();
@@ -539,7 +545,7 @@ function duelCrear_(r) {
   if (!(via >= 1 && via <= NUM_VIES)) return { ok: false, error: 'Via inexistent' };
   if (!(limit >= 1 && limit <= 20)) return { ok: false, error: "El límit d'intents ha de ser entre 1 i 20" };
   const info = vies_().vies[via];
-  if (info && info.eq === false) return { ok: false, error: 'Aquesta via encara no està equipada' };
+  if (!info || info.eq !== true) return { ok: false, error: 'Aquesta via encara no està equipada' };
   const f1 = fetes_(me.codi), f2 = fetes_(rv.codi);
   if (f1.indexOf(via) >= 0) return { ok: false, error: 'Tu ja has encadenat aquesta via' };
   if (f2.indexOf(via) >= 0) return { ok: false, error: rv.nom + ' ja ha encadenat aquesta via' };
@@ -947,7 +953,7 @@ function marcar_(r) {
   }
   if (!obert_()) return { ok: false, error: 'Les classificatòries no estan obertes' };
   const infoV = vies_().vies[via];
-  if (infoV && infoV.eq === false) return { ok: false, error: 'Aquesta via encara no està equipada' };
+  if (!infoV || infoV.eq !== true) return { ok: false, error: 'Aquesta via encara no està equipada' };
   let fetes = fetes_(codi);
   if (fetes.indexOf(via) >= 0) return { ok: true, repetida: true, fetes: fetes };
   const ordreAbans = ordreCat_(a.p.cat);
@@ -1105,8 +1111,8 @@ function vies_() {
     viesSheet_().getDataRange().getValues().slice(1).forEach(function (f) {
       const n = Number(f[0]);
       if (n >= 1 && n <= NUM_VIES) {
-        // «Equipada» buida = equipada (dades antigues); només FALSE la marca com a no equipada
-        o[n] = { nom: String(f[1] || ''), text: String(f[2] || ''), foto: String(f[3] || ''), eq: !(f[4] === false || String(f[4]).toUpperCase() === 'FALSE') };
+        // estricte: només «Equipada» = TRUE compta; buit, FALSE o absent = no equipada
+        o[n] = { nom: String(f[1] || ''), text: String(f[2] || ''), foto: String(f[3] || ''), eq: viaEquipadaCel_(f[4]) };
       }
     });
     return o;
@@ -1126,7 +1132,7 @@ function adminViesGuardar_(r) {
   const v = s.getDataRange().getValues();
   let fila = -1, abansEq = true;
   for (let i = 1; i < v.length; i++) {
-    if (Number(v[i][0]) === via) { fila = i; abansEq = !(v[i][4] === false || String(v[i][4]).toUpperCase() === 'FALSE'); break; }
+    if (Number(v[i][0]) === via) { fila = i; abansEq = viaEquipadaCel_(v[i][4]); break; }
   }
   // si no s'envia «equipada», es manté l'estat que ja tenia
   const eq = (r.equipada === undefined || r.equipada === null) ? abansEq : !!r.equipada;
@@ -1926,4 +1932,120 @@ function adminFinalMarcar_(r) {
   if (err) return { ok: false, error: err };
   neteja_(['fin']); // la memòria cau de resultats ha de reflectir la marca just feta
   return finalRanking_();
+}
+
+
+/* ---------- equipada estricta: només TRUE ---------- */
+function viaEquipadaCel_(v) {
+  return v === true || String(v).toUpperCase() === 'TRUE';
+}
+
+/* ---------- problemes reportats pels participants (organització, Novetats) ----------
+   Columnes: Id, Data, Codi, Nom, Categoria, Via, Text, Llegit, Resolt */
+function problemesSheet_() {
+  return fullaOCrea_('Problemes', ['Id', 'Data', 'Codi', 'Nom', 'Categoria', 'Via', 'Text', 'Llegit', 'Resolt']);
+}
+function reportar_(r) {
+  const p = codiValid_(r.codi);
+  if (!p) return { ok: false, error: 'Codi no vàlid' };
+  const text = netejaText_(r.text, 500);
+  if (text.length < 3) return { ok: false, error: 'Explica el problema (mínim 3 lletres).' };
+  const cat = netejaText_(r.categoria, 40) || 'Altres';
+  const via = Number(r.via);
+  problemesSheet_().appendRow(['P' + Utilities.getUuid().slice(0, 8), new Date(), p.codi, p.nom, cat,
+    (via >= 1 && via <= NUM_VIES) ? via : '', text, false, false]);
+  return { ok: true };
+}
+function adminProblemes_() {
+  const llista = problemesSheet_().getDataRange().getValues().slice(1).filter(function (f) { return f[0]; })
+    .map(function (f) {
+      return { id: String(f[0]), data: new Date(f[1]).toISOString(), codi: String(f[2]), nom: String(f[3]), categoria: String(f[4]),
+        via: f[5] === '' ? null : Number(f[5]), text: String(f[6]), llegit: viaEquipadaCel_(f[7]), resolt: viaEquipadaCel_(f[8]) };
+    });
+  return { ok: true, problemes: llista.reverse().slice(0, 300) };
+}
+function adminProblemaEstat_(r) {
+  const s = problemesSheet_(), v = s.getDataRange().getValues();
+  const id = String(r.id || '');
+  for (let i = 1; i < v.length; i++) {
+    if (String(v[i][0]) === id) {
+      if (r.llegit !== undefined && r.llegit !== null) s.getRange(i + 1, 8).setValue(!!r.llegit);
+      if (r.resolt !== undefined && r.resolt !== null) s.getRange(i + 1, 9).setValue(!!r.resolt);
+      neteja_();
+      return { ok: true };
+    }
+  }
+  return { ok: false, error: 'Problema inexistent' };
+}
+
+/* ---------- mapa de la paret (desat a Config, clau «mapa», en JSON) ---------- */
+function mapa_() {
+  const f = sheet_('Config').getDataRange().getValues().filter(function (x) { return x[0] === 'mapa'; })[0];
+  if (!f || !f[1]) return null;
+  try { return JSON.parse(String(f[1])); } catch (e) { return null; }
+}
+function mapaGuardar_(r) {
+  const m = r.mapa;
+  if (!m || !Array.isArray(m.r) || m.r.length !== 17) return { ok: false, error: 'Mapa no vàlid' };
+  const net = {
+    r: m.r.map(function (x) {
+      return { id: Number(x.id), foto: x.foto === 'c' ? 'c' : 'b', x: Number(x.x), y: Number(x.y),
+        lab: netejaText_(x.lab, 20), nom: netejaText_(x.nom, 40) };
+    }),
+    v: Array.isArray(m.v) ? m.v.slice(0, 60) : []
+  };
+  const json = JSON.stringify(net);
+  if (json.length > 45000) return { ok: false, error: 'Mapa massa gran' };
+  const s = sheet_('Config'), v = s.getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) {
+    if (v[i][0] === 'mapa') { s.getRange(i + 1, 2).setValue(json); neteja_(); return { ok: true }; }
+  }
+  s.appendRow(['mapa', json]);
+  neteja_();
+  return { ok: true };
+}
+
+/* ---------- perfil editat per l'organització (nom, categoria, pagat, Instagram, foto) ---------- */
+function adminPerfilGuardar_(r) {
+  const codi = String(r.codi || '').trim().toUpperCase();
+  const p = participants_().filter(function (x) { return x.codi === codi; })[0];
+  if (!p) return { ok: false, error: 'Participant no trobat' };
+  // categoria i pagat: fulla Participants
+  if (r.cat !== undefined && r.cat !== null) {
+    if (!CATS[String(r.cat)]) return { ok: false, error: 'Categoria no vàlida' };
+    const sp = sheet_('Participants'), vp = sp.getDataRange().getValues();
+    for (let i = 1; i < vp.length; i++) if (String(vp[i][0]).toUpperCase() === codi) { sp.getRange(i + 1, 3).setValue(String(r.cat)); break; }
+  }
+  if (r.pagat !== undefined && r.pagat !== null) {
+    const ed = adminParticipantEditar_({ codi: codi, pagat: r.pagat });
+    if (!ed.ok) return ed;
+  }
+  // nom, Instagram i foto: fulla Perfils (els camps no enviats es conserven)
+  let nom;
+  if (r.nom !== undefined && r.nom !== null) {
+    nom = netejaText_(r.nom, 60);
+    if (nom.length < 2) return { ok: false, error: 'Escriu el nom i cognoms' };
+  }
+  let foto;
+  if (r.foto !== undefined && r.foto !== null) {
+    foto = r.foto ? urlCloud_(r.foto, 'image') : '';
+    if (r.foto && !foto) return { ok: false, error: 'Foto no vàlida' };
+  }
+  let ig;
+  if (r.instagram !== undefined && r.instagram !== null) {
+    ig = String(r.instagram).trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[\/?#].*$/, '').replace(/^@+/, '');
+    if (ig && !/^[A-Za-z0-9._]{1,30}$/.test(ig)) return { ok: false, error: "L'usuari d'Instagram no és vàlid" };
+  }
+  const sf = fPerfils_(), vf = sf.getDataRange().getValues();
+  let fila = -1;
+  for (let i = 1; i < vf.length; i++) if (String(vf[i][0]) === codi) { fila = i + 1; break; }
+  if (fila > 0) {
+    if (nom !== undefined) sf.getRange(fila, 2).setValue(nom);
+    if (foto !== undefined) sf.getRange(fila, 3).setValue(foto);
+    if (ig !== undefined) sf.getRange(fila, 4).setValue(ig);
+  } else {
+    sf.appendRow([codi, nom !== undefined ? nom : p.nomBase, foto || '', ig || '']);
+  }
+  neteja_();
+  return { ok: true };
 }
