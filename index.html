@@ -2035,7 +2035,7 @@ function pintaRank(cat, d, destí, info, forca) {
 
 /* ---------- pantalla d'una via ---------- */
 let infoVies = LS.get('vies') || {};
-const viaEq = n => (infoVies[n] || {}).eq !== false;
+const viaEq = n => (infoVies[n] || {}).eq === true;   // estricte: només equipada si el servidor ho diu
 
 async function carregaVies() {
   const r = await api('vies');
@@ -2844,7 +2844,7 @@ function omplePerVia() {
   const i = infoVies[+$('#vSel').value] || {};
   pintaVSel();
   $('#vNom').value = i.nom || ''; $('#vText').value = i.text || '';
-  $('#vEq').checked = i.eq !== false;
+  $('#vEq').checked = i.eq === true;
   vFotoActual = i.foto || ''; vFotoBlob = null; pintaFotoAdmin();
   $('#viaMsg').textContent = '';
 }
@@ -2861,7 +2861,7 @@ const triaFotoVia = async e => {
 $('#vFotoInCam').onchange = triaFotoVia; $('#vFotoInGal').onchange = triaFotoVia;
 $('#vFotoDel').onclick = () => { vFotoBlob = null; vFotoActual = ''; pintaFotoAdmin(); };
 function pintaBtnViesTot() {
-  const tot = Array.from({ length: NUM_VIES }, (_, i) => infoVies[i + 1] || {}).every(i => i.eq !== false);
+  const tot = Array.from({ length: NUM_VIES }, (_, i) => infoVies[i + 1] || {}).every(i => i.eq === true);
   $('#btnViesTot').textContent = tot ? 'Desmarca totes les vies com a equipades' : 'Marca totes les vies com a equipades';
   $('#btnViesTot').dataset.eq = tot ? '0' : '1';
 }

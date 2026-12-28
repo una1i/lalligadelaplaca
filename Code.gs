@@ -1029,7 +1029,7 @@ function adminParticipants_() {
     ok: true,
     llista: participants_().map(function (p) {
       return { codi: p.codi, nom: p.nom, cat: p.cat, pagat: p.pagat, vies: n[p.codi] || 0,
-               fetes: fetes_(p.codi) };
+               fetes: fetes_(p.codi), foto: p.foto || '', ig: p.ig || '', ratxa: ratxaMillor_(p.codi) };
     })
   };
 }
@@ -1115,6 +1115,8 @@ function vies_() {
         o[n] = { nom: String(f[1] || ''), text: String(f[2] || ''), foto: String(f[3] || ''), eq: viaEquipadaCel_(f[4]) };
       }
     });
+    // estricte: una via sense fila al full no està equipada
+    for (let n = 1; n <= NUM_VIES; n++) if (!o[n]) o[n] = { nom: '', text: '', foto: '', eq: false };
     return o;
   });
   return { ok: true, vies: out };
