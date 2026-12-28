@@ -2005,22 +2005,14 @@ function mapaGuardar_(r) {
   return { ok: true };
 }
 
-/* ---------- perfil editat per l'organització (nom, categoria, pagat, Instagram, foto) ---------- */
+/* ---------- perfil editat per l'organització (nom, categoria, pagat, Instagram, foto) ----------
+   Primer es valida TOT; només després es modifica cap full. Amb un camp invàlid no es toca res. */
 function adminPerfilGuardar_(r) {
   const codi = String(r.codi || '').trim().toUpperCase();
   const p = participants_().filter(function (x) { return x.codi === codi; })[0];
   if (!p) return { ok: false, error: 'Participant no trobat' };
-  // categoria i pagat: fulla Participants
-  if (r.cat !== undefined && r.cat !== null) {
-    if (!CATS[String(r.cat)]) return { ok: false, error: 'Categoria no vàlida' };
-    const sp = sheet_('Participants'), vp = sp.getDataRange().getValues();
-    for (let i = 1; i < vp.length; i++) if (String(vp[i][0]).toUpperCase() === codi) { sp.getRange(i + 1, 3).setValue(String(r.cat)); break; }
-  }
-  if (r.pagat !== undefined && r.pagat !== null) {
-    const ed = adminParticipantEditar_({ codi: codi, pagat: r.pagat });
-    if (!ed.ok) return ed;
-  }
-  // nom, Instagram i foto: fulla Perfils (els camps no enviats es conserven)
+  // 1) validacions (cap escriptura encara)
+  if (r.cat !== undefined && r.cat !== null && !CATS[String(r.cat)]) return { ok: false, error: 'Categoria no vàlida' };
   let nom;
   if (r.nom !== undefined && r.nom !== null) {
     nom = netejaText_(r.nom, 60);
@@ -2035,6 +2027,17 @@ function adminPerfilGuardar_(r) {
   if (r.instagram !== undefined && r.instagram !== null) {
     ig = String(r.instagram).trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[\/?#].*$/, '').replace(/^@+/, '');
     if (ig && !/^[A-Za-z0-9._]{1,30}$/.test(ig)) return { ok: false, error: "L'usuari d'Instagram no és vàlid" };
+  }
+  if (r.pagat !== undefined && r.pagat !== null && typeof r.pagat !== 'boolean' && r.pagat !== 'true' && r.pagat !== 'false')
+    return { ok: false, error: 'Valor de pagat no vàlid' };
+  // 2) escriptures (només quan tot és vàlid)
+  if (r.cat !== undefined && r.cat !== null) {
+    const sp = sheet_('Participants'), vp = sp.getDataRange().getValues();
+    for (let i = 1; i < vp.length; i++) if (String(vp[i][0]).toUpperCase() === codi) { sp.getRange(i + 1, 3).setValue(String(r.cat)); break; }
+  }
+  if (r.pagat !== undefined && r.pagat !== null) {
+    const ed = adminParticipantEditar_({ codi: codi, pagat: r.pagat === true || r.pagat === 'true' });
+    if (!ed.ok) return ed;
   }
   const sf = fPerfils_(), vf = sf.getDataRange().getValues();
   let fila = -1;
