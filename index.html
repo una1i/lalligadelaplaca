@@ -521,6 +521,7 @@ html.tv:hover .tvbts{opacity:1}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
 .tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--card);border:1px solid var(--linia);border-radius:16px;padding:14px;color:var(--text);min-height:104px;cursor:pointer;font:inherit}
 .acc-card .tile{background:var(--card2)}
+:root[data-theme=light] .tile,:root[data-theme=light] .acc-card .tile{background:#fff;color:var(--text);border:1px solid var(--linia)}
 .tile .ti{font-size:1.5em;line-height:1}
 .tile b{font-size:1.02em}
 .tile small{color:var(--muted);font-size:.82em;line-height:1.25}
@@ -813,6 +814,9 @@ input:focus,select:focus,textarea:focus{border-color:#a8a8a8}
 .ig-cell{aspect-ratio:1/1;display:grid;place-items:center;background:#1a1a1a;color:#777;border:0;font-weight:700;font-size:20px;cursor:pointer;padding:0}
 .ig-cell.fet{background:#FFC700;color:#000}
 .tabbar button.nav-add svg{width:28px;height:28px;stroke-width:1.8}
+#nav #nEsc{flex:0 0 64px;max-width:64px;min-height:52px;margin-top:-10px;border-radius:16px;background:var(--groc);color:#0b1317}
+#nav #nEsc svg{stroke:#0b1317}
+#nav #nEsc span{color:#0b1317;font-weight:700}
 /* acabats: colors plans, sense degradats ni cursiva, portades a mida */
 body,.card,.tile,header.top,.tabbar,.ig-post,.ig-cell,.ig-sq,.ig-ring{background-image:none!important}
 .ig-ring.fet{background:#FFC700}
@@ -914,8 +918,60 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
 :root[data-theme=light] .tabbar button.on::before{content:"";position:absolute;top:-7px;left:24%;right:24%;height:3px;border-radius:0 0 3px 3px;background:var(--groc)}
 :root[data-theme=light] .tabbar button.on svg{stroke:var(--text)}
 :root[data-theme=light] .pag h2:first-child{font-size:1.7em;font-weight:800;font-style:normal;letter-spacing:-.2px}
+/* Inici de l'escalador: resum amb progrés primer (proposta de disseny) */
+.prog-neg{background:#151719;color:#fff;border-radius:16px;padding:16px 18px;margin:8px 0 12px}
+.prog-k{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#c9ced3}
+.prog-row{display:flex;align-items:baseline;gap:6px;margin-top:6px}
+.prog-row b:first-child{font-size:52px;line-height:1;font-weight:800}
+.prog-row>span{font-size:18px;color:#c9ced3}
+.prog-pct{margin-left:auto;font-size:20px;color:#FFC900}
+.prog-bar{height:8px;border-radius:99px;background:#2b2e33;margin:12px 0 10px;overflow:hidden}
+.prog-f{height:100%;width:0;background:#FFC900;border-radius:99px}
+.prog-foot{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:#c9ced3}
+.prog-go{color:#FFC900!important;font-weight:700;min-height:44px}
+.inici-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.mini-c{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#fff;border:1px solid var(--linia);border-radius:14px;padding:12px 14px;min-height:44px;cursor:pointer;color:var(--text)}
+.mini-c small{font-size:13px;color:var(--muted);font-weight:600}
+.mini-c b{font-size:28px;font-weight:800;line-height:1.1}
+.mini-c span{font-size:13px;color:var(--muted)}
+.act-rec{margin-top:18px}
+/* Vies: capçalera, filtres i graella de 20 targetes (proposta de disseny) */
+.vh{margin:4px 0 12px}
+.vh-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:10px}
+.vh-t{margin:0;font-size:26px;font-weight:800;line-height:1.1}
+.vh-n{text-align:right;font-size:14px;color:var(--muted)}
+.vh-n b{display:block;font-size:28px;color:var(--text);line-height:1}
+.vf{display:flex;gap:6px;margin-top:12px}
+.vf button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--linia);background:#fff;font-weight:700;color:var(--muted);cursor:pointer}
+.vf button.on{background:#151719;border-color:#151719;color:#fff}
+#gridVies{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(min-width:700px){#gridVies{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.vt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:86px;padding:8px 4px;border-radius:14px;border:1.5px solid var(--linia);background:#fff;color:var(--text);cursor:pointer;text-align:center;overflow:hidden}
+.vt-n{font-size:32px;font-weight:800;line-height:1}
+.vt-s{font-size:11px;font-weight:700;letter-spacing:.02em}
+.vt-nom{font-size:11px;color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-fet{background:#FFC900;border-color:#FFC900;color:#151719}
+.vt-fet .vt-nom{color:#4a3c00}
+.vt-pend{background:#fff;border:1.5px solid #c9d2d9;color:var(--text)}
+.vt-noeq{background:#eceff2;border-color:#eceff2;color:#8a959c}
+.vt-noeq .vt-n{color:#8a959c}
+.act-rec .sec-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.act-list{margin:6px 0 4px}
+.act-it{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--linia);font-size:15px}
+.act-it span{color:var(--muted)}
+.linkbtn{background:none;border:0;color:var(--text);font-weight:700;cursor:pointer;padding:8px 0;min-height:44px}
 </style>
 
+<style>
+@media (min-width:900px){
+  body:has(#admNav:not(.hid)){padding-left:232px}
+  #admNav.tabbar{position:fixed;left:0;top:0;bottom:0;right:auto;width:232px;max-width:none;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:6px;padding:20px 14px;border-top:0;border-right:1px solid var(--linia);box-shadow:none}
+  #admNav button{flex:none;max-width:none;width:100%;min-height:46px;flex-direction:row;justify-content:flex-start;gap:12px;padding:10px 12px;font-size:15px}
+  #admNav button svg{width:22px;height:22px}
+  #admNav button.on::before{top:50%;bottom:auto;left:-14px;right:auto;width:4px;height:24px;border-radius:0 4px 4px 0;transform:translateY(-50%)}
+  body:has(#admNav:not(.hid)) #toast{left:calc(232px + 16px);right:auto;bottom:16px}
+}
+</style>
 </head>
 <body>
 <div id="app">
@@ -965,53 +1021,44 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
 
   <!-- RESUM (pàgina d'inici) -->
   <section id="vInici" class="hid pag">
-    <div class="acc-rapid" id="accRapid">
-      <button type="button" class="card acc-btn" id="accVia"><b>Escanejar via</b><span>Apunta una via amb el QR</span></button>
-      <button type="button" class="card acc-btn" data-go="avui"><b>Avui</b><span>Vies d'avui i història</span></button>
-      <button type="button" class="card acc-btn" data-go="avisos"><b>Activitat</b><span>Avisos i novetats</span></button>
-    </div>
-    <div id="iRivalCard" class="hid"></div>
-    <div class="ig-stories" id="iStories"></div>
-    <div id="iFeed"></div>
     <div class="paper-cap"><h2 id="iSalut">Hola!</h2><span class="gt" id="iCat"></span></div>
-    <div class="iring"><div class="iring-n"><b id="iFetes">0</b><span>de <span id="iTotal"></span> vies</span></div><div class="ibar"><div class="ibar-t"><span>Progrés</span><b id="iPct">0%</b></div><div class="ibar-tr"><div id="iBar" class="ibar-f"></div></div></div></div>
-    <button type="button" id="iRepte" class="repte"></button>
-    <div class="acc-card insig-card">
-      <div class="insig-h"><h3 class="acc-h">Insígnies</h3><button type="button" id="iInsInfo" class="insig-go" aria-label="Veure totes les insígnies">›</button></div>
-      <div id="iMedalles" class="insig-orbit hid"></div>
-      <div class="ins-fams"><button type="button" class="ins-fam" data-amb="Vies">Vies<i>›</i></button><button type="button" class="ins-fam" data-amb="Constància">Constància<i>›</i></button><button type="button" class="ins-fam" data-amb="Competició">Competició<i>›</i></button><button type="button" class="ins-fam" data-amb="Duels">Duels<i>›</i></button></div>
+    <div class="prog-neg">
+      <small class="prog-k">El teu progrés</small>
+      <div class="prog-row"><b id="iFetes">0</b><span>/ <span id="iTotal"></span> vies</span><b class="prog-pct" id="iPct">0%</b></div>
+      <div class="prog-bar"><div id="iBar" class="prog-f"></div></div>
+      <div class="prog-foot"><span id="iPendents"></span><button type="button" class="linkbtn prog-go" data-go="vies">Veure vies ›</button></div>
     </div>
-    <div id="iRatxa" class="iratxa hid"></div>
-    <div id="iDuels" class="iduels hid"></div>
-    <div class="acc-card">
-      <h3 class="acc-h">Accions ràpides</h3>
-      <div class="tiles">
-        <button class="tile" id="iEsc" type="button"><span class="tl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h5v5H4zM15 4h5v5h-5zM4 15h5v5H4z"/><path d="M15 15h2v2h-2zM19 15h2v2h-2zM15 19h2v2h-2zM19 19h2v2h-2z"/></svg><b>Escanejar QR</b></span><i class="fl" aria-hidden="true">›</i></button>
-        <button class="tile" id="iVies" type="button"><span class="tl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg><b>Vies</b></span><i class="fl" aria-hidden="true">›</i></button>
-        <button class="tile" type="button" onclick="$('#nRank').click()"><span class="tl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><b>Classificació</b></span><i class="fl" aria-hidden="true">›</i></button>
-        <button class="tile" type="button" onclick="$('#nAvisos').click()"><span class="tl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><b>Avisos</b></span><i class="dot hid" id="dotAvT"></i><i class="fl" aria-hidden="true">›</i></button>
-        <button class="tile hid" id="iFinal" type="button"><span class="tl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/></svg><b>Final en directe</b></span><i class="fl" aria-hidden="true">›</i></button>
-        <button class="tile" id="iHist" type="button"><span class="tl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>Historial de vies</b></span><i class="fl" aria-hidden="true">›</i></button>
-      </div>
+    <div class="inici-duo">
+      <button type="button" class="mini-c" data-go="avui"><small>Avui</small><b id="iAvuiN">0</b><span>vies encadenades</span></button>
+      <button type="button" class="mini-c" data-go="classificacio"><small>Posició</small><b id="iPos">—</b><span>a la classificació</span></button>
+    </div>
+        <button type="button" id="iRepte" class="repte"></button>
+    <div class="act-rec">
+      <div class="sec-h"><h3 class="acc-h">Activitat recent</h3><button type="button" class="linkbtn" data-go="avui">Vies d'avui ›</button></div>
+      <div id="iRecent" class="act-list"></div>
+      <button type="button" class="linkbtn" id="iHistLink">Historial de vies ›</button>
     </div>
   </section>
 
   <!-- LES MEVES VIES -->
   <section id="vVies" class="hid pag">
-    <div class="paper-cap"><h2>Les meves vies</h2><span class="gt" id="pCat"></span></div>
-    <div class="paper-tally"><div class="paper-n"><b id="nFetes">0</b><span>de <span id="nTotal"></span></span></div><div class="bar-p"><i id="barraP"></i></div></div>
+    <div class="vh">
+      <div class="vh-top"><div><h2 class="vh-t">Les meves vies</h2><span class="gt" id="pCat"></span></div><div class="vh-n"><b id="nFetes">0</b><span>de <span id="nTotal"></span></span></div></div>
+      <div class="bar-p"><i id="barraP"></i></div>
+      <div class="vf" id="vFiltres" role="group" aria-label="Filtra les vies"><button type="button" data-vf="all" class="on">Totes</button><button type="button" data-vf="pend">Pendents</button><button type="button" data-vf="fet">Fetes</button></div>
+    </div>
     <button type="button" id="repteBan" class="repte hid"></button>
     <div id="howTo" class="howto hid">
       <button type="button" class="howto-x" id="howToX" aria-label="Amaga la guia">×</button>
       <b>Com apuntar una via</b>
       <ol>
-        <li><span>1</span> Toca el quadrat de la via que has encadenat.</li>
-        <li><span>2</span> Escaneja el QR de la via per confirmar-la.</li>
+        <li><span>1</span> Toca la via que has encadenat per obrir-la.</li>
+        <li><span>2</span> Dins, prem «Registrar via» i escaneja el QR de la via per confirmar-la.</li>
         <li><span>3</span> Veus la via en groc: ja compta per a la classificació.</li>
       </ol>
     </div>
     <div id="gridVies"></div>
-    <p class="nota">Toca el <b>quadrat</b> per apuntar una via i escaneja'n el <b>QR</b> per confirmar-la. Toca el <b>nom</b> per veure'n la informació i les fotos.</p>
+    <p class="nota">Toca una via per veure'n la informació i les fotos. Per confirmar-la, escaneja el <b>QR</b> de la via.</p>
   </section>
 
   <!-- CLASSIFICACIÓ -->
@@ -1034,12 +1081,33 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
   <section id="vAvui" class="hid pag"><div class="paper-cap"><h2>Vies d'avui</h2></div><div id="avuiBox"></div></section>
   <section id="vAvisos" class="hid pag">
     <div class="paper-cap"><h2>Avisos</h2></div>
+    <div class="ig-stories" id="iStories"></div>
+    <div id="iFeed"></div>
     <div id="llistaAvisos"></div>
   </section>
 
   <!-- PERSONALITZACIÓ -->
   <section id="vPerso" class="hid pag">
     <div id="pfIG"></div>
+    <div id="iRivalCard" class="hid"></div>
+    <div class="acc-card insig-card">
+      <div class="insig-h"><h3 class="acc-h">Insígnies</h3><button type="button" id="iInsInfo" class="insig-go" aria-label="Veure totes les insígnies">›</button></div>
+      <div id="iMedalles" class="insig-orbit hid"></div>
+      <div class="ins-fams"><button type="button" class="ins-fam" data-amb="Vies">Vies<i>›</i></button><button type="button" class="ins-fam" data-amb="Constància">Constància<i>›</i></button><button type="button" class="ins-fam" data-amb="Competició">Competició<i>›</i></button><button type="button" class="ins-fam" data-amb="Duels">Duels<i>›</i></button></div>
+    </div>
+    <div id="iRatxa" class="iratxa hid"></div>
+    <div id="iDuels" class="iduels hid"></div>
+    <div class="acc-card">
+      <h3 class="acc-h">Accions ràpides</h3>
+      <div class="tiles">
+        <button class="tile hid" id="iEsc" type="button"><span class="tl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h5v5H4zM15 4h5v5h-5zM4 15h5v5H4z"/><path d="M15 15h2v2h-2zM19 15h2v2h-2zM15 19h2v2h-2zM19 19h2v2h-2z"/></svg><b>Escanejar QR</b></span><i class="fl" aria-hidden="true">›</i></button>
+        <button class="tile hid" id="iVies" type="button"><span class="tl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg><b>Vies</b></span><i class="fl" aria-hidden="true">›</i></button>
+        <button class="tile hid" type="button" onclick="$('#nRank').click()"><span class="tl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><b>Classificació</b></span><i class="fl" aria-hidden="true">›</i></button>
+        <button class="tile hid" type="button" onclick="$('#nAvisos').click()"><span class="tl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><b>Avisos</b></span><i class="dot hid" id="dotAvT"></i><i class="fl" aria-hidden="true">›</i></button>
+        <button class="tile hid" id="iFinal" type="button"><span class="tl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/></svg><b>Final en directe</b></span><i class="fl" aria-hidden="true">›</i></button>
+        <button class="tile" id="iHist" type="button"><span class="tl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>Historial de vies</b></span><i class="fl" aria-hidden="true">›</i></button>
+      </div>
+    </div>
     <div class="paper-cap"><h2>Personalització</h2></div>
     <div class="card pf"><span id="pfAvatar"></span><div style="flex:1;min-width:0"><b id="pfNomVal"></b><div class="muted" id="pfCatVal"></div></div><button class="btn mini sec" id="btnPerfil">Edita</button></div>
     <div class="card">
@@ -1085,7 +1153,8 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
     <div class="via-grid">
       <div class="via-esq">
         <div class="caixa"><label>Nom de la via</label><div class="val" id="vNomVal"></div></div>
-        <button class="btn enc" id="btnEnc">Encadenada</button>
+        <button class="btn enc" id="btnEnc">Registrar via</button>
+        <button class="btn sec hid" id="btnAnular" type="button">Anul·lar registre</button>
         <div class="enc-info" id="encInfo"></div>
       </div>
       <div class="via-dre">
@@ -1191,6 +1260,7 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
       <div class="err" id="crearErr"></div>
       <div id="creats"></div>
       </div>
+      <button class="btn sec mini" id="btnObreCrear" style="margin:0 0 10px">+ Nou participant</button>
       <h2 style="margin-top:22px">Llista</h2>
       <p class="muted" id="resumPart" style="margin:0 0 8px"></p>
       <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><input id="fPart" placeholder="Cerca per nom o codi" autocomplete="off" style="flex:1;min-width:180px"><button class="btn sec mini" id="btnCsv">Copiar llista</button></div>
@@ -1335,13 +1405,30 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
 <div class="printArea" id="printArea" aria-hidden="true"></div>
 <nav class="tabbar hid" id="nav" aria-label="Apartats">
     <button data-go="inici" id="nInici"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg><span>Inici</span></button>
-    <button data-go="vies" id="nVies" class="hid"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/></svg><span>Els meus blocs</span></button>
-    <button data-go="classificacio" id="nRank"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Classificació</span></button>
-    <button type="button" id="nEsc" class="nav-add tabx" aria-label="Escanejar QR per apuntar una via"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>Via</span></button>
-    <button data-go="avisos" id="nAvisos" class="hid tabx"><svg viewBox="0 0 24 24"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z"/></svg><span>Activitat</span><i class="dot hid" id="dotAv"></i></button>
-    <button data-go="avui" id="nAvui" class="tabx"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Avui</span></button>
+    <button data-go="vies" id="nVies"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/></svg><span>Vies</span></button>
+    <button type="button" id="nEsc" class="nav-add" aria-label="Escanejar QR per apuntar una via"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>QR</span></button>
+    <button data-go="classificacio" id="nRank"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-7"/></svg><span>Classificació</span></button>
     <button data-go="personalitzacio" id="nPerso"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Perfil</span></button>
+    <button data-go="avisos" id="nAvisos" class="hid"><svg viewBox="0 0 24 24"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z"/></svg><span>Activitat</span><i class="dot hid" id="dotAv"></i></button>
+    <button data-go="avui" id="nAvui" class="hid"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Avui</span></button>
   </nav>
+<nav class="tabbar hid" id="admNav" aria-label="Recepció">
+    <button type="button" data-adm="inici" id="aNInici"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg><span>Avui</span></button>
+    <button type="button" data-adm="part" id="aNPart"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/></svg><span>Participants</span></button>
+    <button type="button" data-adm="vies" id="aNVies"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/></svg><span>Vies</span></button>
+    <button type="button" data-adm="lliga" id="aNLliga"><svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M5 5H3v2a3 3 0 0 0 3 3M19 5h2v2a3 3 0 0 1-3 3M12 13v4M8 20h8"/></svg><span>Lliga</span></button>
+    <button type="button" data-adm="mes" id="aNMes"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Més</span></button>
+  </nav>
+<div id="admMes" class="hid" style="padding:8px 4px">
+    <div class="card" style="padding:0;overflow:hidden">
+      <button type="button" class="fila" data-adm-go="final" style="width:100%;text-align:left;padding:14px 16px;border:0;background:none;cursor:pointer"><span class="nom">La final</span><span class="n">Jutges, finalistes i final</span></button>
+      <button type="button" class="fila" data-adm-go="sam" style="width:100%;text-align:left;padding:14px 16px;border:0;background:none;cursor:pointer"><span class="nom">Samarretes i pagaments</span></button>
+      <button type="button" class="fila" data-adm-go="dip" style="width:100%;text-align:left;padding:14px 16px;border:0;background:none;cursor:pointer"><span class="nom">Recull finals</span></button>
+      <button type="button" class="fila" data-adm-go="avis" style="width:100%;text-align:left;padding:14px 16px;border:0;background:none;cursor:pointer"><span class="nom">Avisos</span></button>
+      <button type="button" class="fila" data-adm-go="num" style="width:100%;text-align:left;padding:14px 16px;border:0;background:none;cursor:pointer"><span class="nom">Números</span></button>
+      <button type="button" class="fila" id="admMesSortir" style="width:100%;text-align:left;padding:14px 16px;border:0;background:none;cursor:pointer"><span class="nom">Sortir</span></button>
+    </div>
+  </div>
 <footer><img data-logo="lliga" class="lg" alt="La lliga de la Placa"><span class="sep"></span><img data-logo="px3" class="px3" alt="La Panxa del Bou"></footer>
 </div>
 <div id="carrTop"><i></i></div>
@@ -1532,7 +1619,7 @@ if (qs.get('via') && qs.get('k')) {
 
 const SECCIONS = ['#vLogin', '#vInici', '#vVies', '#vRank', '#vAvisos', '#vAvui', '#vPerso', '#vVia', '#vAdminPin', '#vAdmin', '#vTv', '#vJutge', '#vFinal'];
 const DINS = ['#vInici', '#vVies', '#vRank', '#vAvisos', '#vAvui', '#vPerso', '#vVia'];
-const NAV_DE = { '#vInici': 'nInici', '#vVies': 'nInici','#vRank': 'nRank', '#vAvisos': 'nAvisos', '#vAvui': 'nAvui', '#vPerso': 'nPerso', '#vVia': 'nVies' };
+const NAV_DE = { '#vInici': 'nInici', '#vVies': 'nVies','#vRank': 'nRank', '#vAvisos': 'nAvisos', '#vAvui': 'nAvui', '#vPerso': 'nPerso', '#vVia': 'nVies' };
 function vistes(v) {
   SECCIONS.forEach(id => {
     const on = id === v; show(id, on);
@@ -1541,6 +1628,8 @@ function vistes(v) {
   const dins = !!jo && DINS.includes(v);
   show('#btnMenu', dins); show('#btnAv', dins); show('#nav', dins);
   show('#btnSortirA', v === '#vAdmin');
+  show('#admNav', v === '#vAdmin');
+  if (v !== '#vAdmin') show('#admMes', false);
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.id === NAV_DE[v]));
   tancaMenu();
   show('#demoBanner', !API);
@@ -1665,9 +1754,13 @@ function pintaApp() {
   let h = '';
   for (let i = 1; i <= NUM_VIES; i++) {
     const fet = jo.fetes.includes(i), nom = (infoVies[i] || {}).nom, eq = viaEq(i);
-    h += `<div class="fila-p ${fet ? 'fet' : ''} ${eq ? '' : 'noeq'}" data-v="${i}"><span class="np">${i}</span><span class="nom-p ${nom ? '' : 'buit'}">${esc(nom || 'Via ' + i)}${eq ? '' : '<small class="sq">Sense equipar</small>'}</span><button class="cas" data-m="${i}" aria-label="${eq ? (fet ? 'Via ' + i + ' apuntada' : 'Apuntar la via ' + i) : 'Via ' + i + ' sense equipar'}"><i>${fet ? SVG_TIC : ''}</i></button></div>`;
+    const st = fet ? 'fet' : (eq ? 'pend' : 'noeq');
+    const lbl = fet ? '✓ Feta' : (eq ? 'Pendent' : 'No equipada');
+    const oculta = (vFiltre === 'pend' && st !== 'pend') || (vFiltre === 'fet' && st !== 'fet');
+    h += `<button type="button" class="vt vt-${st} ${oculta ? 'hid' : ''}" data-v="${i}" aria-label="Via ${i}: ${lbl}${nom ? ', ' + esc(nom) : ''}"><span class="vt-n">${i}</span><span class="vt-s">${lbl}</span><span class="vt-nom">${esc(nom || '')}</span></button>`;
   }
   $('#gridVies').innerHTML = h;
+  document.querySelectorAll('#vFiltres [data-vf]').forEach(b => b.classList.toggle('on', b.dataset.vf === vFiltre));
   pintaFeed(); pintaPerfilIG();
 }
 /* ---- estil Instagram: històries, publicacions i perfil amb quadrícula (mateixes dades) ---- */
@@ -1758,16 +1851,14 @@ document.addEventListener('click', e => {
   if (!b || !b.closest('#iStories,#iFeed,#pfGrid')) return;
   location.hash = '#via-' + b.dataset.via;
 });
+let vFiltre = 'all';   // 'all' · 'pend' · 'fet'
 $('#gridVies').addEventListener('click', e => {
-  const c = e.target.closest('.cas');
-  if (c) {
-    const n = +c.dataset.m;
-    if (!viaEq(n) && !jo.fetes.includes(n)) { toast('La via ' + n + ' encara no està equipada'); return; }
-    if (jo.fetes.includes(n)) demanaAnular(n, () => pintaApp()); else apuntaDirecte(n);
-    return;
-  }
-  const f = e.target.closest('.fila-p'); if (!f) return;
-  location.hash = '#via-' + f.dataset.v;
+  const v = e.target.closest('.vt'); if (!v) return;
+  location.hash = '#via-' + v.dataset.v;
+});
+$('#vFiltres').addEventListener('click', e => {
+  const b = e.target.closest('[data-vf]'); if (!b || !jo) return;
+  vFiltre = b.dataset.vf; pintaApp();
 });
 /* celebració en completar totes les vies */
 function celebra() {
@@ -1893,6 +1984,7 @@ $('#segRank').onclick = e => { const b = e.target.closest('[data-rv]'); if (!b) 
 $('#btnRefresca').onclick = carregaRank;
 
 let rankDades = null, finalPub = null, ultimaSig = {};
+let rankVista = null;   // 'q' classificatòria · 'f' final
 async function carregaRank() {
   if (jo && !rankDades) {
     $('#selCat').value = jo.cat; pintaChips();
@@ -1904,7 +1996,7 @@ async function carregaRank() {
   if (!jo) return;
   rankDades = rk; finalPub = fi;
   if (rk && rk.ok) LS.set('rank_' + codi, { rank: rk, fin: fi });
-  pintaRank($('#selCat').value, rankDades, '#rankList', '#rankInfo');
+  pintaRank($('#selCat').value, rankDades, '#rankList', '#rankInfo'); pintaInici();
 }
 // no es torna a dibuixar si les dades no han canviat
 function pintaRank(cat, d, destí, info, forca) {
@@ -1929,10 +2021,11 @@ function pintaRank(cat, d, destí, info, forca) {
     h = fin.map(x => `<div class="fila clic ${x.fetes && x.pos <= 3 ? 'fin' : ''}" data-p="${esc(x.nom)}"><span class="pos">${x.pos}</span>${avatar(x.nom, fotos[x.nom], 'p')}<span class="nom">${esc(x.nom)}${x.empat ? ' <span class="muted">(empat)</span>' : ''}</span><span class="n">${x.total} pts</span></div>`).join('');
   } else {
     if (info) $(info).textContent = llista.length ? `Passen a la final els ${F} primers.` : 'Encara no hi ha participants en aquesta categoria.';
-    const fila = x => {
-      const pod = x.pos <= 3 ? ' pod-' + ['or', 'plata', 'bronze'][x.pos - 1] : '';
-      return `<div class="tc clic${pod}" data-p="${esc(x.nom)}"><span class="tp">${x.pos}</span>${avatar(x.nom, x.foto, 'p')}<div class="tn"><b>${esc(x.nom)}${x.jo ? ' <span class="tu">· Tu</span>' : ''}${x.pos <= F ? ' <span class="badge">FINAL</span>' : ''}</b><small>${x.vies} ${x.vies === 1 ? 'via' : 'vies'}${x.ratxa ? ' · ratxa ' + x.ratxa + (x.ratxa === 1 ? ' dia' : ' dies') : ''}</small></div>${x.ig ? `<a class="igl" href="https://instagram.com/${encodeURIComponent(x.ig)}" target="_blank" rel="noopener" aria-label="Instagram de ${esc(x.nom)}">${SVG_IG}</a>` : ''}</div>`;
-    };
+    // fila compacta: posició, participant (el nom obre el perfil) i vies; la pròpia es ressalta
+    const fila = x => `<div class="rk-fila${x.jo ? ' meu' : ''}"><span class="rk-p">${x.pos}</span>`
+      + `<i class="rk-fdot${x.pos <= F ? '' : ' off'}" aria-hidden="true"></i>`
+      + `<button type="button" class="rk-nom" data-p="${esc(x.nom)}">${esc(x.nom)}${x.jo ? ' <span class="tu">· Tu</span>' : ''}</button>`
+      + `<span class="rk-v"><b>${x.vies}</b> ${x.vies === 1 ? 'via' : 'vies'}</span></div>`;
     const top = llista.slice(0, F), resta = llista.slice(F);
     h = `<div class="acc-card"><h3 class="acc-h">Passen a la final</h3>${top.map(fila).join('')}</div>`
       + (resta.length ? `<div class="acc-card" style="margin-top:12px"><h3 class="acc-h">Resta de participants</h3>${resta.map(fila).join('')}</div>` : '');
@@ -1953,13 +2046,15 @@ const ICONA_FOTO = '<span><svg width="34" height="34" viewBox="0 0 24 24" fill="
 function pintaBotoVia(n) {
   const feta = !!(jo && jo.fetes.includes(n));
   const b = $('#btnEnc');
-  b.textContent = feta ? '✓ Encadenada' : 'Encadenada';
+  b.textContent = feta ? '✓ Encadenada' : 'Registrar via';
   b.classList.toggle('feta', feta);
+  $('#btnAnular').classList.toggle('hid', !feta);
   b.dataset.v = n;
   $('#btnStory').disabled = !feta; $('#storyTx').textContent = feta ? 'Crea la imatge amb el teu resultat, afegeix-hi la teva foto encadenant la via i comparteix-la a Instagram.' : 'Quan hagis encadenat la via podràs crear la imatge per a la teva història.';
   const eq = viaEq(n);
-  b.disabled = !eq && !feta; b.classList.toggle('noeq', !eq && !feta);
-  $('#encInfo').textContent = feta ? 'Toca de nou per anul·lar-la.' : (eq ? (QR_OBL && !KVIA[n] ? 'Per confirmar-la, escaneja el QR de la via.' : '') : 'Aquesta via encara no està equipada.');
+  // feta: és un estat, no una acció; l'acció de desfer-la és el botó «Anul·lar registre»
+  b.disabled = feta || !eq; b.classList.toggle('noeq', !eq && !feta);
+  $('#encInfo').textContent = feta ? 'Via registrada. Per desfer-la, fes servir «Anul·lar registre».' : (eq ? (QR_OBL && !KVIA[n] ? 'Per registrar-la, escaneja el QR de la via.' : '') : 'Aquesta via encara no està equipada.');
 }
 function pintaVia(n) {
   carregaComentaris(n);
@@ -1999,8 +2094,12 @@ function demanaAnular(n, alAcabar) {
 }
 $('#btnEnc').onclick = () => {
   const n = +$('#btnEnc').dataset.v;
-  if (!jo || !n) return;
-  if (!jo.fetes.includes(n)) { marcaVia(n); return; }
+  if (!jo || !n || jo.fetes.includes(n)) return;
+  marcaVia(n);
+};
+$('#btnAnular').onclick = () => {
+  const n = +$('#btnEnc').dataset.v;
+  if (!jo || !n || !jo.fetes.includes(n)) return;
   demanaAnular(n, () => { pintaApp(); pintaBotoVia(n); });
 };
 
@@ -2085,10 +2184,13 @@ $('#btnTornar').onclick = () => { location.hash = ''; ruta(); };
 let iniDades = null, iniCat = null;
 function admSecciona(on) {
   ['part', 'sam', 'vies', 'fin', 'final', 'dip', 'avis', 'rep', 'num'].forEach(k => show('#a' + k[0].toUpperCase() + k.slice(1), false));
-  show('#aProb', false); show('#achips', !on); show('#aInici', on);
+  show('#aProb', false); show('#achips', !on); show('#aInici', on); show('#admMes', false);
+}
+function admNavMarca(k) {
+  document.querySelectorAll('#admNav [data-adm]').forEach(b => b.classList.toggle('on', b.dataset.adm === k));
 }
 async function pintaIniciRecepcio() {
-  admSecciona(true);
+  admSecciona(true); admNavMarca('inici');
   $('#admTitol').textContent = 'Recepció';
   const [p, sm, cl] = await Promise.all([api('admin_participants', { pin }), api_('admin_samarretes', { pin }), api_('classificacio', { codi: '' })]);
   if (!p.ok) { $('#admResum .admres-txt').textContent = p.error || 'Error'; return; }
@@ -2120,6 +2222,18 @@ function pintaAreas() {
   $('#hFinal').textContent = 'Jutges, finalistes i final';
 }
 document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('#admNav [data-adm]');
+  if (t) {
+    const k = t.dataset.adm;
+    if (k === 'inici') return pintaIniciRecepcio();
+    if (k === 'mes') { admSecciona(false); show('#achips', false); show('#admMes', true); admNavMarca('mes'); $('#admTitol').textContent = 'Més'; return; }
+    return activaAdmin({ part: 'part', vies: 'vies', lliga: 'fin' }[k]);
+  }
+  const g = e.target.closest && e.target.closest('#admMes [data-adm-go]');
+  if (g) { return activaAdmin(g.dataset.admGo); }
+  if (e.target.closest && e.target.closest('#admMesSortir')) { const x = $('#btnSortirA'); if (x) x.click(); }
+});
+document.addEventListener('click', e => {
   const f = e.target.closest && e.target.closest('#incLlista [data-fitxa]');
   if (f) { obreFitxa(f.dataset.fitxa); }
 });
@@ -2133,8 +2247,8 @@ document.addEventListener('click', e => {
 $('#btnAdmInici') && ($('#btnAdmInici').onclick = () => pintaIniciRecepcio());
 /* accessos ràpids d'Inici */
 document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('#accRapid [data-go]');
-  if (b) { location.hash = '#' + b.dataset.go; return; }
+  const b = e.target.closest && e.target.closest('#vInici [data-go]');
+  if (b) { const h = '#' + b.dataset.go; if (location.hash === h) ruta(); else location.hash = h; return; }
   if (e.target.closest && e.target.closest('#accVia')) { const n = $('#nEsc'); if (n) n.click(); }
 });
 
@@ -2143,6 +2257,7 @@ document.addEventListener('click', e => {
 function activaAdmin(key) {
   admSecciona(false);
   const grup = document.querySelector(`#achips [data-a="${key}"]`).dataset.g;
+  admNavMarca({ part: 'part', vies: 'vies', lliga: 'lliga', final: 'mes' }[grup] || 'mes');
   window.admGrup = grup; { const TIT = { part: 'Participants', vies: 'Vies', lliga: 'Lliga', final: 'Final' }; const h = $('#admTitol'); if (h) h.textContent = TIT[grup] || ''; }
   document.querySelectorAll('#achips [data-a]').forEach(x => { x.classList.toggle('hid', x.dataset.g !== grup); x.classList.toggle('on', x.dataset.a === key); });
   ['part', 'fin', 'final', 'dip', 'avis', 'vies', 'num', 'rep', 'sam'].forEach(k => show('#a' + k[0].toUpperCase() + k.slice(1), key === k));
@@ -2226,6 +2341,7 @@ function pintaInsFitxa(n, ratxa) {
 }
 async function refrescaLlista() { const r = await api('admin_participants', { pin }); if (r.ok) pintaLlista(r.llista); }
 
+$('#btnObreCrear').onclick = () => { $('#blocCrear').classList.toggle('hid'); };
 $('#btnCrear').onclick = async () => {
   $('#crearErr').textContent = '';
   const noms = $('#nNoms').value.split('\n').map(s => s.trim()).filter(Boolean);
@@ -3628,7 +3744,7 @@ async function carregaAvui(silenciosa) {
   if (r && r.ok) {
     avuiDades = r.vies || [];
     window.avuiNoms = new Set(avuiDades.map(x => x.nom));
-    pintaAvui(); marcaAros(); pintaRivalHome();
+    pintaAvui(); marcaAros(); pintaRivalHome(); pintaInici();
     if (histNom) pintaHistoria();
   } else if (!silenciosa) toast(r && r.error ? r.error : 'No puc carregar les vies');
 }
@@ -3863,6 +3979,12 @@ function pintaInici() {
   $('#iFetes').textContent = n; $('#iTotal').textContent = NUM_VIES;
   $('#iPct').textContent = Math.round(100 * n / NUM_VIES) + '%';
   $('#iBar').style.width = Math.min(100, 100 * n / NUM_VIES) + '%';
+  $('#iPendents').textContent = (NUM_VIES - n) + ' vies per completar';
+  const avui = Array.isArray(avuiDades) ? avuiDades : [];
+  $('#iAvuiN').textContent = avui.filter(x => x.nom === jo.nom).length;
+  const meRk = ((rankDades && rankDades.cats && rankDades.cats[jo.cat]) || []).find(x => x.jo);
+  $('#iPos').textContent = meRk ? '#' + meRk.pos : '—';
+  $('#iRecent').innerHTML = avui.length ? avui.slice(0, 2).map(x => `<div class="act-it"><b>Via ${x.via}</b><span>${esc(x.nom)}</span></div>`).join('') : '<p class="muted" style="margin:0">Encara no hi ha activitat avui.</p>';
   pintaMedalles(n, inicRatxa);
   const rb = $('#iRepte');
   if (!repteAct) {
@@ -3996,6 +4118,7 @@ function enllacaInici() {
   $('#iEsc').onclick = obreEscanerLliure;
   $('#nEsc').onclick = () => obreEscanerLliure();
   $('#iHist').onclick = obreHistorial;
+  $('#iHistLink').onclick = obreHistorial;
   $('#iFinal').onclick = () => { location.hash = '#final'; };
   $('#iInsInfo').onclick = () => obreInsignies();
   document.querySelectorAll('.ins-fam').forEach(b => b.onclick = () => obreInsignies(b.dataset.amb));
@@ -4031,6 +4154,8 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
 async function carregaPantallaInici() {
   pintaInici();
   actualitzaFinalBotons().catch(() => {});
+  carregaAvui(true).catch(() => {});
+  if (jo && !rankDades) carregaRank().catch(() => {});
   if (!codi) return;
   const me = await api_('perfil_public', { codi, nom: jo.nom });
   if (me && me.ok) {
