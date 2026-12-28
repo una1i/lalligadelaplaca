@@ -1268,6 +1268,8 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
     </div>
     <div id="aSam" class="hid">
       <h2>Samarretes</h2>
+      <div id="samResum" class="finp" style="margin-bottom:14px"></div>
+      <h2 style="margin-top:22px">Comandes</h2>
       <p class="muted" style="margin:0 0 8px">Toca una comanda per editar-la. Quantitat 0 la treu de la llista.</p>
       <div class="finp">
         <label>Participant<select id="samCodi"></select></label>
@@ -2114,11 +2116,13 @@ async function processaPendent() {
 }
 
 /* ---------- samarretes i pagaments (recepció) ---------- */
+const ESTATS_TALLA = ["Pendent d'entrega", 'Entregada'];
 const SAM_TALLES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'], SAM_PAG = ['Pendent', 'Pagat'], SAM_COM = ['Pendent', 'Encarregada', 'Entregada'];
 let samDades = [];
 async function carregaSam() {
   const [s, p] = await Promise.all([api('admin_samarretes', { pin }), api('admin_pagaments', { pin })]);
   if (s.ok) samDades = s.llista; else $('#samMsg').textContent = s.error || 'Error';
+  carregaSamResum();
   const ll = (llistaActual && llistaActual.length) ? llistaActual : ((await api('admin_participants', { pin })).llista || []);
   const opts = ll.map(x => `<option value="${esc(x.codi)}">${esc(x.nom)}</option>`).join('');
   $('#samCodi').innerHTML = opts; $('#pgCodi').innerHTML = opts;
@@ -2128,6 +2132,20 @@ async function carregaSam() {
   pintaSam();
   if (p.ok) pintaPagaments(p.llista);
 }
+async function carregaSamResum() {
+  const r = await api('admin_talles_resum', { pin });
+  if (!r || !r.ok) { $('#samResum').innerHTML = `<p class="muted">${esc((r && r.error) || 'No s\'ha pogut carregar el resum.')}</p>`; return; }
+  const fila = f => `<button type="button" class="linkbtn" data-sres="${esc(f.codi)}"><b>${esc(f.nom)}</b></button> <span class="muted">${esc(f.talla)}</span>`;
+  const talles = SAM_TALLES.map(t => `<span style="margin-right:6px;font-weight:700">${t} · ${r.talles[t] || 0}</span>`).join(' ');
+  $('#samResum').innerHTML = `
+    <div><b>Per talles</b><div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${talles}<span style="margin-right:6px;font-weight:700">Sense assignar · ${r.senseTalla}</span></div></div>
+    <div style="margin-top:12px"><b>Pendents d'entrega (${r.pendents.length})</b>${r.pendents.length ? r.pendents.map(f => `<div class="prow">${fila(f)}</div>`).join('') : '<p class="muted">Cap pendent.</p>'}</div>
+    <div style="margin-top:12px"><b>Entregades (${r.entregades.length})</b>${r.entregades.length ? r.entregades.map(f => `<div class="prow">${fila(f)}</div>`).join('') : '<p class="muted">Cap entregada encara.</p>'}</div>`;
+}
+$('#samResum').addEventListener('click', e => {
+  const b = e.target.closest('[data-sres]'); if (!b) return;
+  obreFitxa(b.dataset.sres);
+});
 function pintaSam() {
   $('#samTaula').innerHTML = samDades.length
     ? samDades.map(x => `<div class="prow"><button type="button" class="linkbtn" data-sam="${esc(x.codi)}"><b>${esc(x.nom)}</b></button><span class="muted">${esc(x.talla)} × ${x.quantitat} · ${esc(x.estatPagament)} · ${esc(x.estatComanda)}</span></div>`).join('')
@@ -2398,6 +2416,12 @@ function obreFitxa(codi0) {
     <div class="fl-lbl">Codi (3 a 8 lletres o xifres)</div><input id="fCodi" value="${esc(x.codi)}" maxlength="8" style="text-transform:uppercase;letter-spacing:3px">
     <div class="fl-lbl">Instagram</div><input id="fIg" value="${esc(x.ig || '')}" placeholder="usuari (sense @)" maxlength="40">
     <label style="display:flex;align-items:center;gap:10px;margin-top:12px"><input type="checkbox" class="chk" id="fPagat" ${x.pagat ? 'checked' : ''}> Ha pagat</label>
+    <div class="fl-lbl" style="margin-top:14px">Samarreta</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <label>Talla<select id="fTalla" disabled><option value="">Sense assignar</option>${SAM_TALLES.map(t => `<option value="${t}">${t}</option>`).join('')}</select></label>
+      <label>Estat<select id="fEstat" disabled>${ESTATS_TALLA.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}</select></label>
+    </div>
+    <div class="muted" id="fTallaMsg" style="margin-top:6px">Carregant la samarreta…</div>
     <details class="desp"><summary>Vies fetes <span id="fViesN">${fetes.size}/${NUM_VIES}</span></summary>
       <div><div class="vgrid" id="fVies">${Array.from({ length: NUM_VIES }, (_, i) => `<button type="button" data-v="${i + 1}" class="${fetes.has(i + 1) ? 'on' : ''}">${i + 1}</button>`).join('')}</div></div></details>
     <details class="desp"><summary>Insígnies <span>${insCompte(fetes.size, x.ratxa)}</span></summary>
@@ -2405,6 +2429,14 @@ function obreFitxa(codi0) {
     <div class="err" id="fErr"></div>
     <button class="btn" id="fDesa">Desa</button><button class="btn sec" id="fCanc">Tanca</button></div>`;
   const sel = $('#fCat'); if (sel) sel.value = x.cat;
+  let tallaOriginal = null;   // talla i estat tal com estan desats al servidor
+  api('admin_talla_get', { pin, codi }).then(r => {
+    if (!r || !r.ok) { $('#fTallaMsg').textContent = (r && r.error) || 'No s\'ha pogut carregar la samarreta.'; return; }
+    $('#fTalla').value = r.talla; $('#fEstat').value = r.estat;
+    tallaOriginal = { talla: r.talla, estat: r.estat };
+    $('#fTalla').disabled = false; $('#fEstat').disabled = false;
+    $('#fTallaMsg').textContent = '';
+  }).catch(() => { $('#fTallaMsg').textContent = 'No s\'ha pogut carregar la samarreta.'; });
   show('#modal', true);
   $('#fCanc').onclick = () => { show('#modal', false); refrescaLlista(); };
   $('#fFoto').onchange = async e => {
@@ -2439,6 +2471,14 @@ function obreFitxa(codi0) {
       if (foto !== undefined) payload.foto = foto;
       const r = await api('admin_perfil_guardar', payload);
       if (!r.ok) throw new Error(r.error);
+      if (tallaOriginal) {
+        const talla = $('#fTalla').value, estat = $('#fEstat').value;
+        if (talla !== tallaOriginal.talla || estat !== tallaOriginal.estat) {
+          const rt = await api('admin_talla_guardar', { pin, codi, talla, estat });
+          if (!rt.ok) throw new Error(rt.error);
+          tallaOriginal = { talla: rt.talla, estat: rt.estat };
+        }
+      }
       show('#modal', false); toast('Perfil desat'); refrescaLlista();
     } catch (er) { $('#fErr').textContent = er.message || 'No s\'ha pogut desar.'; }
     finally { b.disabled = false; }
