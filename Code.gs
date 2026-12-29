@@ -2222,6 +2222,8 @@ function condicioSoci_(v) {
 function dataMadrid_() { return Utilities.formatDate(new Date(), 'Europe/Madrid', 'yyyy-MM-dd'); }
 function tarifaPer_(soci, dia) {
   dia = dia || dataMadrid_();
+  // inscripció oberta abans del 4 de gener: s'aplica la tarifa d'inici; tancada després del 28
+  if (dia < TARIFES_[0].de) dia = TARIFES_[0].de;
   const franja = TARIFES_.filter(function (t) { return t.soci === !!soci && dia >= t.de && dia <= t.a; })[0];
   return franja ? franja.preu : null;
 }
