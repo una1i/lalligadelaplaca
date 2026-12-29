@@ -487,6 +487,19 @@ html.tv:hover .tvbts{opacity:1}
 .tvdots i{width:1.2vh;height:1.2vh;min-width:8px;min-height:8px;border-radius:50%;background:var(--linia)}
 .tvdots i.on{background:var(--groc)}
 .av.tvav{font-size:.6em;width:2.5em;height:2.5em}
+/* pantalla gran: sempre fons fosc i text clar, independentment del tema de l'app (contrast per a projector) */
+html.tv[data-theme]{--fons:#000;--card:#101010;--card2:#171717;--linia:#4d4d4d;--text:#fff;--muted:#d4d4d4;--gt:#FFC700;--groc-t:rgba(255,199,0,.16);--groc-t2:rgba(255,199,0,.28);color-scheme:dark}
+html.tv[data-theme] body{background:#000;color:#fff}
+html.tv .tvrow{color:#fff}
+html.tv .tvrow.g,html.tv .tvrow.g .pos,html.tv .tvrow.g .n{color:#d0d0d0}
+html.tv .tvrow.p1 .nom,html.tv .tvrow.p2 .nom,html.tv .tvrow.p3 .nom{color:#fff}
+html.tv .tvmove,html.tv .tvn{color:#fff}
+html.tv .tvsep{color:#b8b8b8}
+html.tv .tvtickw{background:#171717;border-color:#4d4d4d}
+html.tv .tvdots i{background:#5a5a5a}
+html.tv .tvdots i.on{background:#FFC700}
+html.tv .tvsub{color:#e0e0e0}
+html.tv .tvbts .btn.sec{color:#fff;border-color:#8a8a8a;background:#000}
 
 .insg{display:flex;flex-wrap:wrap;gap:8px}
 .ins{width:38px;height:38px;display:grid;place-items:center;padding:0;border:1px solid var(--linia);border-radius:50%;background:transparent;cursor:pointer;color:var(--muted);opacity:.45}
