@@ -51,7 +51,7 @@ function setup() {
 }
 function codiJutge_() { return String(Math.floor(1000 + Math.random() * 9000)); }
 
-const VERSIO = 'v29 (samarretes: un sol sistema · talla i entregada a la llista · anul·lades fora del resum)';
+const VERSIO = 'v30 (registres: altes amb tarifa, cobraments i rectificacions amb historial, exportació)';
 
 function doGet() {
   return ContentService.createTextOutput('Lliga de la placa: API activa · ' + VERSIO);
@@ -142,6 +142,9 @@ function routeInner_(r) {
     case 'admin_talles_resum': return adminTallesResum_();
     case 'admin_pagaments': return adminPagamentsLlista_();
     case 'admin_pagament_afegir': return adminPagamentAfegir_(r);
+    case 'admin_cobrar': return adminCobrar_(r);
+    case 'admin_rectificar': return adminRectificar_(r);
+    case 'admin_registres': return adminRegistres_();
     case 'admin_problemes': return adminProblemes_();
     case 'admin_problema_estat': return adminProblemaEstat_(r);
     case 'admin_mapa_guardar': return mapaGuardar_(r);
@@ -351,14 +354,42 @@ function autoOberta_() {
 }
 
 // Un participant nou es registra sol: es desa a Participants amb un codi que li donarà recepció
+// Inscripció oberta des del QR o l'enllaç (mateix formulari que recepció).
+const TALLA_RESERVA_FI_ = '2027-01-10';
+function catPer_(edat, sexe) {
+  const e = edat < 18 ? 'S18' : (edat >= 50 ? 'MAS' : 'ABS');   // sub 18 · màster (50+) · absoluta
+  return e + '_' + sexe;
+}
+// Valida les dades d'una persona (inscripció pública i recepció) i en calcula la categoria, tarifa i reserva.
+function dadesPersona_(r) {
+  const nomP = netejaText_(String(r.nom || '').replace(/\s+/g, ' '), 30);
+  const cognoms = netejaText_(String(r.cognoms || '').replace(/\s+/g, ' '), 40);
+  if (nomP.length < 2 || cognoms.length < 2) return { ok: false, error: 'Escriu el nom i els cognoms' };
+  const edat = Number(r.edat);
+  if (!(edat >= 1 && edat <= 120 && Math.floor(edat) === edat)) return { ok: false, error: 'Escriu una edat vàlida' };
+  const sexe = String(r.sexe || '').toUpperCase();
+  if (sexe !== 'M' && sexe !== 'F') return { ok: false, error: 'Indica masculí o femení' };
+  const soci = condicioSoci_(r.soci);
+  if (soci === null) return { ok: false, error: 'Indica si és soci o no soci' };
+  const dia = dataMadrid_();
+  const tarifa = tarifaPer_(soci, dia);
+  if (tarifa === null) return { ok: false, error: 'La inscripció no està oberta ara (tarifes del 4 al 28 de gener)' };
+  const talla = String(r.talla || '').trim().toUpperCase();
+  if (talla && TALLES_.indexOf(talla) < 0) return { ok: false, error: 'Talla no vàlida' };
+  return { ok: true, nom: nomP + ' ' + cognoms, edat: edat, sexe: sexe, soci: soci, tarifa: tarifa, talla: talla,
+    cat: catPer_(edat, sexe),
+    // la talla es reserva fins al 10 de gener (inclòs); després queda subjecta a disponibilitat
+    disponibilitat: !talla ? '' : (dia <= TALLA_RESERVA_FI_ ? 'Reservada' : 'Subjecta a disponibilitat') };
+}
+function nomDuplicat_(nom) {
+  const n = normNom_(nom);
+  return participants_().some(function (p) { return normNom_(p.nom) === n || normNom_(p.nomBase) === n; });
+}
 function autoinscripcio_(r) {
   if (!autoOberta_()) return { ok: false, error: 'Passa per recepció a demanar el teu codi' };
-  const nom = netejaText_(String(r.usuari || '').replace(/\s+/g, ' '), 60);
-  if (nom.split(' ').filter(Boolean).length < 2 || nom.length < 5) return { ok: false, error: 'Escriu el teu nom i cognoms' };
-  if (!CATS[r.cat]) return { ok: false, error: 'Tria una categoria' };
-  const n = normNom_(nom);
-  if (participants_().some(function (p) { return normNom_(p.nom) === n || normNom_(p.nomBase) === n; }))
-    return { ok: false, error: 'Aquest usuari ja existeix. Entra amb el teu codi.' };
+  const d = dadesPersona_(r);
+  if (!d.ok) return d;
+  if (nomDuplicat_(d.nom)) return { ok: false, error: 'Aquest usuari ja existeix. Entra amb el teu codi.' };
   const cache = CacheService.getScriptCache(), clau = 'alta_' + new Date().toISOString().slice(0, 13);
   const fets = Number(cache.get(clau) || 0);
   if (fets >= 40) return { ok: false, error: 'Massa inscripcions seguides. Passa per recepció a demanar el teu codi.' };
@@ -366,10 +397,13 @@ function autoinscripcio_(r) {
   const ex = {};
   participants_().forEach(function (p) { ex[p.codi] = true; });
   const codi = nouCodi_(ex);
-  sheet_('Participants').appendRow([codi, nom, r.cat, new Date().toISOString(), false]);
+  sheet_('Participants').appendRow([codi, d.nom, d.cat, new Date().toISOString(), false]);
+  altaRegistra_(codi, d.cat, d.soci, d.tarifa, { edat: d.edat, sexe: d.sexe, talla: d.talla, disponibilitat: d.disponibilitat });
+  neteja_();   // abans de la talla: la memòria cau ha de veure la persona nova
+  if (d.talla) adminTallaGuardar_({ codi: codi, talla: d.talla, estat: ESTATS_TALLA_[0] });
   neteja_();
   // el codi NO es retorna: l'ha de donar recepció (el veuen a l'administració)
-  return { ok: true, nom: nom };
+  return { ok: true, nom: d.nom };
 }
 
 function usuariExisteix_(usuari) {
@@ -1050,20 +1084,20 @@ function nouCodi_(existents) {
 }
 
 function adminCrear_(r) {
-  if (!CATS[r.cat]) return { ok: false, error: 'Categoria desconeguda' };
+  const d = dadesPersona_(r);
+  if (!d.ok) return d;
+  if (nomDuplicat_(d.nom)) return { ok: false, error: 'Aquest usuari ja existeix' };
+  const cobrat = !!r.cobrat;   // si és true, es registra el cobrament de la tarifa (un sol cop)
   const ex = {};
   participants_().forEach(function (p) { ex[p.codi] = true; });
-  const creats = [];
-  (r.noms || []).forEach(function (nom) {
-    nom = String(nom).trim();
-    if (!nom) return;
-    const c = nouCodi_(ex);
-    ex[c] = true;
-    sheet_('Participants').appendRow([c, nom, r.cat, new Date().toISOString(), true]);
-    neteja_();
-    creats.push({ codi: c, nom: nom, cat: r.cat });
-  });
-  return { ok: true, creats: creats };
+  const codi = nouCodi_(ex);
+  sheet_('Participants').appendRow([codi, d.nom, d.cat, new Date().toISOString(), cobrat]);
+  altaRegistra_(codi, d.cat, d.soci, d.tarifa, { edat: d.edat, sexe: d.sexe, talla: d.talla, disponibilitat: d.disponibilitat });
+  if (cobrat) pagamentRegistra_(codi, d.nom, 'Inscripció', d.tarifa, '', 'Cobrament', '');
+  neteja_();
+  if (d.talla) adminTallaGuardar_({ codi: codi, talla: d.talla, estat: ESTATS_TALLA_[0] });
+  neteja_();
+  return { ok: true, creats: [{ codi: codi, nom: d.nom, cat: d.cat }] };
 }
 
 function adminMarcar_(r) {
@@ -1363,6 +1397,10 @@ function adminParticipantEditar_(r) {
   let fila = -1;
   for (let i = 1; i < v.length; i++) if (String(v[i][0]).toUpperCase() === codi) { fila = i + 1; break; }
   if (fila < 0) return { ok: false, error: 'Participant inexistent' };
+  // el pagament no es canvia directament: cal un cobrament o una rectificació (queden registrats)
+  const pagatAra = !(v[fila - 1][4] === false || String(v[fila - 1][4]).toUpperCase() === 'FALSE');
+  if (r.pagat !== undefined && r.pagat !== null && !!r.pagat !== pagatAra)
+    return { ok: false, error: 'El pagament es canvia amb un cobrament o una rectificació, així queda registrat' };
   if (s.getRange(1, 5).getValue() !== 'Pagat') s.getRange(1, 5).setValue('Pagat');
   let nouCodi = codi;
   if (r.nouCodi !== undefined && r.nouCodi !== null && String(r.nouCodi).trim() !== '') {
@@ -1884,22 +1922,59 @@ function adminPagamentsLlista_() {
   });
   return { ok: true, llista: llista.reverse().slice(0, 200) };
 }
-function pagatSet_(codi) {
+function pagatSet_(codi, valor) {
   const s = sheet_('Participants'), files = s.getDataRange().getValues();
-  for (let i = 1; i < files.length; i++) if (String(files[i][0]) === codi) { s.getRange(i + 1, 5).setValue(true); return true; }
+  for (let i = 1; i < files.length; i++) if (String(files[i][0]) === codi) { s.getRange(i + 1, 5).setValue(valor === undefined ? true : !!valor); return true; }
   return false;
+}
+// Registre de pagaments: cada cobrament o rectificació és una fila nova; mai s'edita ni s'esborra.
+const PAG_CAPS_ = ['Data', 'Codi', 'Nom', 'Concepte', 'Import', 'Mètode', 'Observacions', 'Tipus'];
+function pagamentRegistra_(codi, nom, concepte, imp, metode, tipus, motiu) {
+  const s = fullaOCrea_('Pagaments', PAG_CAPS_);
+  if (s.getRange(1, PAG_CAPS_.length).getValue() !== PAG_CAPS_[PAG_CAPS_.length - 1]) s.getRange(1, PAG_CAPS_.length).setValue(PAG_CAPS_[PAG_CAPS_.length - 1]);
+  s.appendRow([new Date(), codi, netejaText_(nom, 60), netejaText_(concepte, 60), imp, netejaText_(metode || '', 20), netejaText_(motiu || '', 200), tipus]);
 }
 function adminPagamentAfegir_(r) {
   const codi = String(r.codi || '').trim();
   const part = participants_().filter(function (p) { return p.codi === codi; })[0];
   if (!part) return { ok: false, error: 'Participant no trobat' };
+  if (part.pagat) return { ok: false, error: 'Ja consta com a pagat: no es duplica el cobrament' };
   const imp = Number(r.import);
   if (!(imp > 0)) return { ok: false, error: 'Import no vàlid' };
-  const s = fullaOCrea_('Pagaments', ['Data', 'Codi', 'Nom', 'Concepte', 'Import', 'Mètode', 'Observacions']);
-  s.appendRow([new Date(), codi, part.nom, netejaText_(String(r.concepte || 'Inscripció'), 60), imp, netejaText_(String(r.metode || ''), 20), '']);
-  if (r.marcaPagat) pagatSet_(codi);
+  pagamentRegistra_(codi, part.nom, String(r.concepte || 'Inscripció'), imp, String(r.metode || ''), 'Cobrament', '');
+  if (r.marcaPagat) pagatSet_(codi, true);
   neteja_();
   return adminPagamentsLlista_();
+}
+// Cobrament confirmat a recepció: import i data queden registrats; si ja està pagat, no es duplica.
+function adminCobrar_(r) {
+  const codi = String(r.codi || '').trim();
+  const part = participantPerCodi_(codi);
+  if (!part) return { ok: false, error: 'Participant no trobat' };
+  if (part.pagat) return { ok: false, error: 'Ja consta com a pagat: no es duplica el cobrament' };
+  const alta = altaPerCodi_(codi);
+  const imp = (r.import !== undefined && r.import !== null && String(r.import) !== '') ? Number(r.import) : (alta ? alta.tarifa : null);
+  if (!(imp > 0)) return { ok: false, error: 'Import no vàlid' };
+  pagamentRegistra_(codi, part.nom, 'Inscripció', imp, String(r.metode || ''), 'Cobrament', '');
+  pagatSet_(codi, true);
+  neteja_();
+  return { ok: true, codi: codi, import: imp };
+}
+// Rectificació: no esborra el cobrament; afegeix una fila amb el motiu i deixa el participant com a no pagat.
+function adminRectificar_(r) {
+  const codi = String(r.codi || '').trim();
+  const part = participantPerCodi_(codi);
+  if (!part) return { ok: false, error: 'Participant no trobat' };
+  if (!part.pagat) return { ok: false, error: 'No està pagat: no hi ha res a rectificar' };
+  const motiu = netejaText_(r.motiu, 200);
+  if (motiu.length < 3) return { ok: false, error: 'Escriu el motiu de la rectificació' };
+  const ultim = pagamentsDe_(codi).filter(function (x) { return x.tipus === 'Cobrament'; }).pop();
+  const imp = (r.import !== undefined && r.import !== null && String(r.import) !== '') ? Number(r.import) : (ultim ? ultim.import : null);
+  if (!(imp > 0)) return { ok: false, error: 'Import no vàlid' };
+  pagamentRegistra_(codi, part.nom, 'Rectificació de pagament', imp, '', 'Rectificació', motiu);
+  pagatSet_(codi, false);
+  neteja_();
+  return { ok: true, codi: codi, import: imp };
 }
 
 /* ---------- final finalitzada: podis oficials i registre (full 'Podis') ----------
@@ -2128,4 +2203,123 @@ function adminPerfilGuardar_(r) {
   }
   neteja_();
   return { ok: true };
+}
+
+/* ---------- registres: altes, tarifes, cobraments i exportació per a recepció ---------- */
+// Tarifes de la temporada 2026-2027 (dates de Madrid). Fora d'aquestes franges no hi ha tarifa: no s'hi pot inscriure.
+const TARIFES_ = [
+  { soci: true, de: '2027-01-04', a: '2027-01-10', preu: 15 },
+  { soci: true, de: '2027-01-11', a: '2027-01-28', preu: 20 },
+  { soci: false, de: '2027-01-04', a: '2027-01-28', preu: 35 }
+];
+const ALTES_CAPS_ = ['Codi', 'Data alta', 'Categoria', 'Condició', 'Tarifa', 'Edat', 'Sexe', 'Talla', 'Disponibilitat'];
+function condicioSoci_(v) {
+  const s = String(v || '').trim();
+  if (s === 'Soci') return true;
+  if (s === 'No soci') return false;
+  return null;
+}
+function dataMadrid_() { return Utilities.formatDate(new Date(), 'Europe/Madrid', 'yyyy-MM-dd'); }
+function tarifaPer_(soci, dia) {
+  dia = dia || dataMadrid_();
+  const franja = TARIFES_.filter(function (t) { return t.soci === !!soci && dia >= t.de && dia <= t.a; })[0];
+  return franja ? franja.preu : null;
+}
+function altaRegistra_(codi, cat, soci, tarifa, extra) {
+  extra = extra || {};
+  fullaOCrea_('Altes', ALTES_CAPS_).appendRow([codi, new Date().toISOString(), cat, soci ? 'Soci' : 'No soci', tarifa === null ? '' : tarifa,
+    extra.edat || '', extra.sexe || '', extra.talla || '', extra.disponibilitat || '']);
+}
+function altesFulla_() {
+  return fullaOCrea_('Altes', ALTES_CAPS_).getDataRange().getValues().slice(1).filter(function (f) { return f[0]; }).map(function (f) {
+    return { codi: String(f[0]), data: String(f[1]), cat: String(f[2]), soci: String(f[3]), tarifa: (f[4] === '' || f[4] === null) ? null : Number(f[4]),
+      edat: f[5] === '' || f[5] === undefined ? '' : Number(f[5]), sexe: String(f[6] || ''), talla: String(f[7] || ''), disponibilitat: String(f[8] || '') };
+  });
+}
+function altaPerCodi_(codi) {
+  return altesFulla_().filter(function (a) { return a.codi === codi; })[0] || null;
+}
+function pagamentsFulla_() {
+  return fullaOCrea_('Pagaments', PAG_CAPS_).getDataRange().getValues().slice(1).filter(function (f) { return f[1]; }).map(function (f) {
+    // files sense Tipus són cobraments anteriors a aquest registre: no s'inventa res
+    return { data: f[0], codi: String(f[1]), nom: String(f[2] || ''), concepte: String(f[3] || ''), import: Number(f[4]) || 0, metode: String(f[5] || ''), motiu: String(f[6] || ''), tipus: String(f[7] || '') };
+  });
+}
+function pagamentsDe_(codi) {
+  return pagamentsFulla_().filter(function (p) { return p.codi === codi; }).map(function (p) {
+    return Object.assign({}, p, { tipus: p.tipus || 'Cobrament' });
+  });
+}
+function adminRegistres_() {
+  const parts = participants_();
+  const altes = {};
+  altesFulla_().forEach(function (a) { altes[a.codi] = a; });
+  const pagaments = pagamentsFulla_();
+  const pagPer = {};
+  pagaments.forEach(function (p) { (pagPer[p.codi] = pagPer[p.codi] || []).push(p); });
+  const sam = fullaOCrea_('Samarretes', SAM_CAPS_).getDataRange().getValues().slice(1).filter(function (f) { return f[0]; });
+  const samPer = {};
+  sam.forEach(function (f) { if (!(String(f[0]) in samPer)) samPer[String(f[0])] = f; });
+  const fmt = function (d) { return Utilities.formatDate(new Date(d), 'Europe/Madrid', 'dd/MM/yyyy HH:mm'); };
+  const dataAlta = function (a) { return a ? Utilities.formatDate(new Date(a.data), 'Europe/Madrid', 'dd/MM/yyyy') : ''; };
+
+  let nPagats = 0, nSocis = 0, nNoSocis = 0, nSenseCond = 0, cobratTotal = 0, pendentTarifa = 0, reserves = 0, entregades = 0;
+  const inscripcions = parts.map(function (p, i) {
+    const a = altes[p.codi] || null, pags = pagPer[p.codi] || [];
+    const cobrat = pags.reduce(function (s, x) { return s + (x.tipus === 'Rectificació' ? -x.import : x.import); }, 0);
+    const cobs = pags.filter(function (x) { return x.tipus !== 'Rectificació'; });
+    const ultim = cobs[cobs.length - 1];
+    const f = samPer[p.codi];
+    const anul = f ? samAnul_(f) : false;
+    const talla = f && !anul ? String(f[2] || '') : '';
+    const estat = talla ? estatTalla_(f[6]) : '';
+    if (p.pagat) nPagats++;
+    if (a && a.soci === 'Soci') nSocis++;
+    if (a && a.soci === 'No soci') nNoSocis++;
+    if (!a) nSenseCond++;
+    if (talla && !p.pagat) reserves++;
+    if (estat === 'Entregada') entregades++;
+    cobratTotal += cobrat;
+    if (!p.pagat && a && a.tarifa !== null) pendentTarifa += a.tarifa;
+    return [i + 1, p.nom, CATS[p.cat] || p.cat, a ? dataAlta(a) : 'Anterior (sense registre)', a ? a.soci : 'Sense registrar',
+      a && a.tarifa !== null ? a.tarifa : '', a ? a.edat : '', a ? a.sexe : '', p.pagat ? 'Sí' : 'No', cobrat, ultim ? fmt(ultim.data) : '',
+      talla, talla && !p.pagat ? 'Sí' : '', estat, a ? a.disponibilitat : ''];
+  });
+  const pagamentsRows = pagaments.map(function (p) {
+    return [fmt(p.data), p.nom, p.concepte, p.import, p.metode, p.tipus || 'Cobrament (anterior)', p.motiu];
+  });
+  const samRows = sam.filter(function (f) { return Number(f[3]) > 0; }).map(function (f) {
+    return [String(f[1] || ''), String(f[2] || '') || 'Sense assignar', Number(f[3]), estatTalla_(f[6])];
+  });
+  const perTalla = {};
+  TALLES_.concat(['Sense assignar']).forEach(function (t) { perTalla[t] = 0; });
+  sam.filter(function (f) { return Number(f[3]) > 0; }).forEach(function (f) {
+    const t = String(f[2] || '') || 'Sense assignar';
+    perTalla[t] = (perTalla[t] || 0) + Number(f[3]);
+  });
+  const samTotal = Object.keys(perTalla).reduce(function (s, t) { return s + perTalla[t]; }, 0);
+  const samProveidor = Object.keys(perTalla).map(function (t) { return [t, perTalla[t]]; });
+  samProveidor.push(['Total', samTotal]);
+
+  const resum = [
+    ['Data d\'exportació', fmt(new Date())],
+    ['Participants', parts.length],
+    ['Pagats', nPagats],
+    ['Pendents de pagament', parts.length - nPagats],
+    ['Socis', nSocis],
+    ['No socis', nNoSocis],
+    ['Sense condició registrada (anteriors)', nSenseCond],
+    ['Cobrat total (€)', cobratTotal],
+    ['Tarifa pendent de cobrar (€)', pendentTarifa],
+    ['Samarretes (unitats)', samTotal],
+    ['Reserves (talla sense pagament)', reserves],
+    ['Samarretes entregades', entregades]
+  ];
+  return { ok: true, fulls: {
+    'Resum': { cols: ['Concepte', 'Valor'], rows: resum },
+    'Inscripcions': { cols: ['Nº', 'Nom', 'Categoria', 'Data alta', 'Condició de soci', 'Tarifa (€)', 'Edat', 'Sexe', 'Pagat', 'Import cobrat (€)', 'Data cobrament', 'Talla', 'Reserva', 'Entrega', 'Disponibilitat de talla'], rows: inscripcions },
+    'Pagaments': { cols: ['Data', 'Nom', 'Concepte', 'Import (€)', 'Mètode', 'Tipus', 'Motiu'], rows: pagamentsRows },
+    'Samarretes': { cols: ['Nom', 'Talla', 'Quantitat', 'Estat comanda'], rows: samRows },
+    'Samarretes proveïdor': { cols: ['Talla', 'Quantitat'], rows: samProveidor }
+  } };
 }

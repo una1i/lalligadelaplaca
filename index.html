@@ -1021,15 +1021,21 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
   <!-- ENTRADA -->
   <section id="vLogin" class="hid pag login">
     <img class="hero lg" data-logo="lliga" alt="La lliga de la Placa">
-    <h2 class="centre">Entra a la lliga</h2>
+    <h2 class="centre">Benvingut a la lliga de la Placa de la Panxa del Bou 2027</h2>
     <p class="muted centre" id="loginAv">Escriu el teu nom d'usuari: ha de ser el teu <b style="color:var(--gt)">nom i cognom</b>.</p>
     <input id="usuari" placeholder="Nom i Cognom" autocomplete="off" autocapitalize="words" maxlength="60" style="font-size:18px;font-weight:700;text-align:center">
     <div id="pasCodi" class="hid" style="margin-top:8px">
       <input id="codi" type="password" placeholder="CODI" autocapitalize="characters" autocomplete="off" maxlength="8" style="text-transform:uppercase;font-size:22px;font-weight:700;letter-spacing:4px;text-align:center">
     </div>
     <div id="altaBox" class="hid" style="margin-top:8px">
-      <p class="muted centre" style="margin:0 0 8px">Aquest usuari encara no existeix. Comprova que has escrit el teu <b>nom i cognom</b>, tria la categoria i registra'l. Després hauràs de passar per recepció a demanar el teu codi.</p>
-      <select id="altaCat"></select>
+      <p class="muted centre" style="margin:0 0 8px">Aquest usuari encara no existeix. Omple el registre per inscriure't.</p>
+      <input id="regNom" placeholder="Nom" maxlength="30" autocomplete="off" autocapitalize="words">
+      <input id="regCognoms" placeholder="Cognoms" maxlength="40" autocomplete="off" autocapitalize="words" style="margin-top:8px">
+      <input id="regEdat" type="number" inputmode="numeric" min="1" max="120" placeholder="Edat" style="margin-top:8px">
+      <select id="regSexe" style="margin-top:8px"><option value="">Masculí o femení?</option><option value="M">Masculí</option><option value="F">Femení</option></select>
+      <select id="altaSoci" style="margin-top:8px"><option value="">Ets soci o no soci?</option><option>Soci</option><option>No soci</option></select>
+      <label style="display:block;margin-top:8px">Talla de samarreta<select id="regTalla"><option value="">Sense talla</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></label>
+      <p class="muted" style="margin:8px 0 0;font-size:14px">La talla escollida només es reservarà per a les inscripcions realitzades fins al 10 de gener (inclòs). A partir de l'11 de gener, les talles estaran subjectes a disponibilitat.</p>
     </div>
     <div class="err" id="loginErr"></div>
     <div id="recepcio" class="recepcio hid"><div class="gran">🧗</div><b>Passa per recepció a demanar el teu codi</b></div>
@@ -1276,12 +1282,20 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
       <button data-a="num" data-g="lliga">Números</button>
       <button data-a="final" data-g="final">La final</button>
       <button data-a="dip" data-g="final">Recull finals</button>
+      <button data-a="reg" data-g="final">Registres</button>
     </div>
     <div id="aPart">
       <div class="hid" id="blocCrear">
       <h2>Nous participants</h2>
-      <select id="nCat"></select>
-      <textarea id="nNoms" placeholder="Un nom per línia" style="margin-top:8px"></textarea>
+      <select id="nCat" class="hid"></select>
+      <input id="rNom" placeholder="Nom" maxlength="30" autocomplete="off" autocapitalize="words">
+      <input id="rCognoms" placeholder="Cognoms" maxlength="40" autocomplete="off" autocapitalize="words" style="margin-top:8px">
+      <input id="rEdat" type="number" inputmode="numeric" min="1" max="120" placeholder="Edat" style="margin-top:8px">
+      <select id="rSexe" style="margin-top:8px"><option value="">Masculí o femení?</option><option value="M">Masculí</option><option value="F">Femení</option></select>
+      <select id="rSoci" style="margin-top:8px"><option value="">Ets soci o no soci?</option><option>Soci</option><option>No soci</option></select>
+      <label style="display:block;margin-top:8px">Talla de samarreta<select id="rTalla"><option value="">Sense talla</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></label>
+      <label style="display:flex;align-items:center;gap:10px;margin-top:8px"><input type="checkbox" class="chk" id="rCobrat" checked> Ja ha pagat (es registra la tarifa)</label>
+      <p class="muted" style="margin:8px 0 0;font-size:14px">La talla escollida només es reservarà per a les inscripcions realitzades fins al 10 de gener (inclòs). A partir de l'11 de gener, les talles estaran subjectes a disponibilitat.</p>
       <button class="btn" id="btnCrear">Crear i generar codis</button>
       <div class="err" id="crearErr"></div>
       <div id="creats"></div>
@@ -1307,6 +1321,15 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
         <div class="err" id="pgMsg"></div>
       </div>
       <div id="pgLlista"></div>
+    </div>
+    <div id="aReg" class="hid">
+      <h2>Registres</h2>
+      <p class="muted" style="margin:0 0 8px">Dades reals de la base de dades, per descarregar en Excel. No hi surten codis d'accés, PIN, fotos ni Instagram.</p>
+      <div class="finp" id="regResum"></div>
+      <div class="dub" style="margin-top:12px"><button class="btn" id="regTot" type="button">Descarrega tot (Excel)</button></div>
+      <h3 style="margin:16px 0 6px">Descarrega per separat</h3>
+      <div class="dub"><button class="btn sec" data-reg="Inscripcions" type="button">Inscripcions</button><button class="btn sec" data-reg="Pagaments" type="button">Pagaments</button><button class="btn sec" data-reg="Samarretes" type="button">Samarretes (detall)</button><button class="btn sec" data-reg="Samarretes proveïdor" type="button">Samarretes per talla (sense noms)</button><button class="btn sec" data-reg="Resum" type="button">Resum</button></div>
+      <div class="err" id="regMsg"></div>
     </div>
     <div id="aFin" class="hid">
       <h2>Finalistes</h2>
@@ -1355,7 +1378,7 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
       <h2>Números</h2>
       <div id="numBox" class="muted">Carregant…</div>
       <h3 style="margin:16px 0 6px">Exportar a Excel</h3>
-      <div class="dub"><button class="btn sec" data-exp="classificacio" type="button">Classificació</button><button class="btn sec" data-exp="registres" type="button">Registres</button><button class="btn sec" data-exp="duels" type="button">Duels</button></div>
+      <div class="dub"><button class="btn sec" data-exp="classificacio" type="button">Classificació</button><button class="btn sec" data-exp="registres" type="button">Registre de vies</button><button class="btn sec" data-exp="duels" type="button">Duels</button></div>
       <h3 style="margin:16px 0 6px">Comentaris de les vies</h3>
       <div id="comAdmin"></div>
     </div>
@@ -1438,6 +1461,7 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
     <div class="card" style="padding:0;overflow:hidden">
       <button type="button" class="fila" data-adm-go="final" style="width:100%;text-align:left;padding:14px 16px;border:0;background:none;cursor:pointer"><span class="nom">La final</span><span class="n">Jutges, finalistes i final</span></button>
       <button type="button" class="fila" data-adm-go="sam" style="width:100%;text-align:left;padding:14px 16px;border:0;background:none;cursor:pointer"><span class="nom">Samarretes i pagaments</span></button>
+      <button type="button" class="fila" data-adm-go="reg" style="width:100%;text-align:left;padding:14px 16px;border:0;background:none;cursor:pointer"><span class="nom">Registres (Excel)</span></button>
       <button type="button" class="fila" data-adm-go="dip" style="width:100%;text-align:left;padding:14px 16px;border:0;background:none;cursor:pointer"><span class="nom">Recull finals</span></button>
       <button type="button" class="fila" data-adm-go="avis" style="width:100%;text-align:left;padding:14px 16px;border:0;background:none;cursor:pointer"><span class="nom">Avisos</span></button>
       <button type="button" class="fila" data-adm-go="num" style="width:100%;text-align:left;padding:14px 16px;border:0;background:none;cursor:pointer"><span class="nom">Números</span></button>
@@ -1453,6 +1477,7 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
 <div id="offBar" class="hid" role="status"></div>
 <div id="toast" class="hid" role="status"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 /* =========================================================
    CONFIGURACIÓ
@@ -1708,7 +1733,7 @@ $('#btnEntrar').onclick = async () => {
   }
   if (!$('#altaBox').classList.contains('hid')) {
     const b = $('#btnEntrar'); b.disabled = true;
-    const r = await api('autoinscripcio', { usuari: u, cat: $('#altaCat').value });
+    const r = await api('autoinscripcio', { nom: $('#regNom').value, cognoms: $('#regCognoms').value, edat: $('#regEdat').value, sexe: $('#regSexe').value, soci: $('#altaSoci').value, talla: $('#regTalla').value });
     b.disabled = false;
     if (!r.ok) { $('#loginErr').textContent = r.error; return; }
     $('#modalCard').className = 'card';
@@ -1727,6 +1752,7 @@ $('#btnEntrar').onclick = async () => {
     if (!r.existeix) {
       if (r.autoinscripcio) {
         if (u.split(/\s+/).filter(Boolean).length < 2) { $('#loginErr').textContent = 'Escriu el teu nom i cognom (per exemple: Marta Puig)'; return; }
+        const parts = u.split(/\s+/); $('#regNom').value = parts[0]; $('#regCognoms').value = parts.slice(1).join(' ');
         show('#altaBox', true); $('#btnEntrar').textContent = 'Registrar-me';
       }
       else show('#recepcio', true);
@@ -2175,7 +2201,6 @@ $('#pgDesa').onclick = async () => {
 
 /* ---------- organització ---------- */
 $('#nCat').innerHTML = $('#selCat').innerHTML;
-$('#altaCat').innerHTML = $('#selCat').innerHTML;
 
 async function entraAdmin() {
   if (!pin) { vistes('#vLogin'); return; }
@@ -2196,7 +2221,7 @@ $('#btnTornar').onclick = () => { location.hash = ''; ruta(); };
 /* ---------- pantalla inicial de Recepció ---------- */
 let iniDades = null, iniCat = null;
 function admSecciona(on) {
-  ['part', 'sam', 'vies', 'fin', 'final', 'dip', 'avis', 'rep', 'num'].forEach(k => show('#a' + k[0].toUpperCase() + k.slice(1), false));
+  ['part', 'sam', 'reg', 'vies', 'fin', 'final', 'dip', 'avis', 'rep', 'num'].forEach(k => show('#a' + k[0].toUpperCase() + k.slice(1), false));
   show('#aProb', false); show('#achips', !on); show('#aInici', on); show('#admMes', false);
 }
 function admNavMarca(k) {
@@ -2273,8 +2298,9 @@ function activaAdmin(key) {
   admNavMarca({ part: 'part', vies: 'vies', lliga: 'lliga', final: 'mes' }[grup] || 'mes');
   window.admGrup = grup; { const TIT = { part: 'Participants', vies: 'Vies', lliga: 'Lliga', final: 'Final' }; const h = $('#admTitol'); if (h) h.textContent = TIT[grup] || ''; }
   document.querySelectorAll('#achips [data-a]').forEach(x => { x.classList.toggle('hid', x.dataset.g !== grup); x.classList.toggle('on', x.dataset.a === key); });
-  ['part', 'fin', 'final', 'dip', 'avis', 'vies', 'num', 'rep', 'sam'].forEach(k => show('#a' + k[0].toUpperCase() + k.slice(1), key === k));
+  ['part', 'fin', 'final', 'dip', 'avis', 'vies', 'num', 'rep', 'sam', 'reg'].forEach(k => show('#a' + k[0].toUpperCase() + k.slice(1), key === k));
   if (key === 'sam') carregaSam();
+  if (key === 'reg') carregaRegistres();
   if (key === 'dip') carregaDiplomes();
   if (key === 'avis') carregaAvisosAdmin();
   show('#aProb', grup === 'lliga'); if (grup === 'lliga') carregaProblemes();
@@ -2317,9 +2343,25 @@ $('#taula').addEventListener('change', async e => {
   const c = e.target.closest('[data-pg]');
   if (c) {
     const codi = c.dataset.pg, pagat = c.checked, k = 'pg:' + codi;
-    llistaPendent.set(k, { pagat });
-    pintaLlista(llistaActual);
-    const r = await api('admin_participant_editar', { pin, codi, pagat });
+    const x = llistaActual.find(p => p.codi === codi) || { nom: codi };
+    let r;
+    if (pagat) {
+      const v = prompt('Cobrament de ' + x.nom + '.\nImport en € (buit = tarifa registrada):', '');
+      if (v === null) { await refrescaLlista(); return; }
+      const imp = v.trim() === '' ? undefined : Number(v.replace(',', '.'));
+      if (imp !== undefined && !(imp > 0)) { alert('Import no vàlid'); await refrescaLlista(); return; }
+      llistaPendent.set(k, { pagat: true }); pintaLlista(llistaActual);
+      r = await api('admin_cobrar', { pin, codi, import: imp });
+    } else {
+      const vi = prompt('Rectificació de ' + x.nom + '.\nImport a rectificar en € (buit = l\'últim cobrament registrat):', '');
+      if (vi === null) { await refrescaLlista(); return; }
+      const impR = vi.trim() === '' ? undefined : Number(vi.replace(',', '.'));
+      if (impR !== undefined && !(impR > 0)) { alert('Import no vàlid'); await refrescaLlista(); return; }
+      const motiu = prompt('Motiu de la rectificació (queda registrat):', '');
+      if (motiu === null || motiu.trim().length < 3) { await refrescaLlista(); return; }
+      llistaPendent.set(k, { pagat: false }); pintaLlista(llistaActual);
+      r = await api('admin_rectificar', { pin, codi, motiu, import: impR });
+    }
     llistaPendent.delete(k);
     if (!r.ok) alert(r.error);
     await refrescaLlista();
@@ -2397,14 +2439,31 @@ async function refrescaLlista() {
 $('#btnObreCrear').onclick = () => { $('#blocCrear').classList.toggle('hid'); };
 $('#btnCrear').onclick = async () => {
   $('#crearErr').textContent = '';
-  const noms = $('#nNoms').value.split('\n').map(s => s.trim()).filter(Boolean);
-  if (!noms.length) { $('#crearErr').textContent = 'Escriu almenys un nom.'; return; }
-  const r = await api('admin_crear', { pin, cat: $('#nCat').value, noms });
+  const r = await api('admin_crear', { pin, nom: $('#rNom').value, cognoms: $('#rCognoms').value, edat: $('#rEdat').value, sexe: $('#rSexe').value, soci: $('#rSoci').value, cobrat: $('#rCobrat').checked, talla: $('#rTalla').value });
   if (!r.ok) { $('#crearErr').textContent = r.error; return; }
-  $('#nNoms').value = '';
+  $('#rNom').value = ''; $('#rCognoms').value = ''; $('#rEdat').value = ''; $('#rSexe').value = ''; $('#rSoci').value = ''; $('#rTalla').value = '';
   $('#creats').innerHTML = '<table>' + r.creats.map(x => `<tr><td><code>${esc(x.codi)}</code></td><td>${esc(x.nom)}</td></tr>`).join('') + '</table>';
   refrescaLlista();
 };
+let regDades = null;
+async function carregaRegistres() {
+  $('#regMsg').textContent = '';
+  const r = await api('admin_registres', { pin });
+  if (!r.ok) { $('#regMsg').textContent = r.error || 'No s\'ha pogut carregar'; return; }
+  regDades = r.fulls;
+  $('#regResum').innerHTML = regDades.Resum.rows.map(([a, b]) => `<div class="nrow"><span>${esc(a)}</span><b>${esc(String(b))}</b></div>`).join('');
+}
+function regDescarrega(noms, nomFitxer) {
+  $('#regMsg').textContent = '';
+  if (!regDades) { $('#regMsg').textContent = 'Espera que es carreguin les dades.'; return; }
+  if (typeof XLSX === 'undefined') { $('#regMsg').textContent = 'No s\'ha pogut carregar el generador d\'Excel (cal connexió).'; return; }
+  const wb = XLSX.utils.book_new();
+  noms.forEach(n => { const f = regDades[n]; XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([f.cols].concat(f.rows)), n.slice(0, 31)); });
+  XLSX.writeFile(wb, 'lliga-placa-' + nomFitxer + '-' + new Date().toISOString().slice(0, 10) + '.xlsx');
+  toast('Fitxer generat: s\'obre amb Excel');
+}
+$('#regTot').onclick = () => regDescarrega(['Resum', 'Inscripcions', 'Pagaments', 'Samarretes', 'Samarretes proveïdor'], 'registres');
+document.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => regDescarrega([b.dataset.reg], b.dataset.reg.toLowerCase().replace(/[^a-z]+/g, '-')));
 $('#btnCsv').onclick = async () => {
   const t = llistaActual.map(x => `${x.codi};${x.nom};${CATS[x.cat] || x.cat};${x.pagat ? "pagat" : "pendent"}`).join('\n');
   try { await navigator.clipboard.writeText(t); alert('Copiat. Enganxa-ho a un full de càlcul.'); } catch (e) { prompt('Copia aquesta llista:', t); }
@@ -2451,7 +2510,7 @@ function obreFitxa(codi0) {
     <div class="fl-lbl">Categoria</div><select id="fCat">${catOpts}</select>
     <div class="fl-lbl">Codi (3 a 8 lletres o xifres)</div><input id="fCodi" value="${esc(x.codi)}" maxlength="8" style="text-transform:uppercase;letter-spacing:3px">
     <div class="fl-lbl">Instagram</div><input id="fIg" value="${esc(x.ig || '')}" placeholder="usuari (sense @)" maxlength="40">
-    <label style="display:flex;align-items:center;gap:10px;margin-top:12px"><input type="checkbox" class="chk" id="fPagat" ${x.pagat ? 'checked' : ''}> Ha pagat</label>
+    <label style="display:flex;align-items:center;gap:10px;margin-top:12px"><input type="checkbox" class="chk" id="fPagat" ${x.pagat ? 'checked' : ''} disabled> Ha pagat <span class="muted">(es canvia des de la llista: cobrament o rectificació)</span></label>
     <div class="fl-lbl" style="margin-top:14px">Samarreta</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <label>Talla<select id="fTalla" disabled><option value="">Sense assignar</option>${SAM_TALLES.map(t => `<option value="${t}">${t}</option>`).join('')}</select></label>
@@ -2466,7 +2525,6 @@ function obreFitxa(codi0) {
     <button class="btn" id="fDesa">Desa</button><button class="btn sec" id="fCanc">Tanca</button></div>`;
   const sel = $('#fCat'); if (sel) sel.value = x.cat;
   let tallaOriginal = null;   // talla i estat tal com estan desats al servidor
-  const pagatOriginal = !!x.pagat;
   const seqFitxa = ++fitxaSeq;
   api('admin_talla_get', { pin, codi }).then(r => {
     if (seqFitxa !== fitxaSeq) return;   // s'ha obert una altra fitxa: no barregis dades
@@ -2509,7 +2567,6 @@ function obreFitxa(codi0) {
       if (llistaPendent.has('pg:' + codi) || llistaPendent.has('sam:' + codi)) throw new Error('Espera que es desin els canvis de la llista d\'aquest participant.');
       const payload = { pin, codi, nom: $('#fNom').value.trim(), cat: $('#fCat').value, instagram: $('#fIg').value };
       // el pagament només s'envia si l'has canviat en aquesta fitxa (no sobreescriu un canvi fet des de la llista)
-      if ($('#fPagat').checked !== pagatOriginal) payload.pagat = $('#fPagat').checked;
       if (foto !== undefined) payload.foto = foto;
       const r = await api('admin_perfil_guardar', payload);
       if (!r.ok) throw new Error(r.error);
