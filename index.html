@@ -857,6 +857,11 @@ body,.card,.tile,header.top,.tabbar,.ig-post,.ig-cell,.ig-sq,.ig-ring{background
 #vFoto img{width:100%;height:100%;object-fit:cover}
 /* fase 1: capçaleres, pestanyes, finestres i duels com Instagram */
 .paper-cap{margin:0;padding:12px 6px;border-bottom:1px solid var(--linia)}
+.okcheck{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:9999;background:rgba(0,0,0,.08)}
+.okcheck svg{width:120px;height:120px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.25))}
+.okcheck .rod{fill:var(--groc)}
+.okcheck .tic{fill:none;stroke:#000;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:tic .6s .15s ease-out forwards}
+@keyframes tic{to{stroke-dashoffset:0}}
 .explica-wrap{margin:0 0 12px}
 .explica-i{display:flex;margin-left:auto;width:28px;height:28px;border-radius:50%;background:var(--groc);color:#000;border:0;font-weight:700;font-size:15px;line-height:1;font-family:inherit;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .explica{position:relative;background:var(--card);border:1px solid var(--groc);border-radius:12px;padding:12px 40px 12px 14px;margin:8px 0 0;font-size:.93em;line-height:1.45}
@@ -1014,6 +1019,7 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
   <button class="ib hid" id="btnMenu" aria-label="Obre el menú"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="dot hid" id="dotMenu"></span></button>
   <div class="hgrow"><img data-logo="lliga" class="hlogo lg" alt="La lliga de la Placa"></div>
   
+  <button class="btn mini sec hid" id="btnRecarregaA" type="button">Recarregar</button>
   <button class="btn mini sec hid" id="btnSortirA" type="button">Sortir</button>
   <button class="ib hid" id="btnAv" type="button" aria-label="Activitat"><svg viewBox="0 0 24 24"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z"/></svg></button><span id="hAv" class="hid"></span>
 </header>
@@ -1091,7 +1097,7 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
       <b>Com apuntar una via</b>
       <ol>
         <li><span>1</span> Toca la via que has encadenat per obrir-la.</li>
-        <li><span>2</span> Dins, prem «Registrar via» i escaneja el QR de la via per confirmar-la.</li>
+        <li><span>2</span> Dins, prem «Enregistrar via» i escaneja el QR de la via per confirmar-la.</li>
         <li><span>3</span> Veus la via en groc: ja compta per a la classificació.</li>
       </ol>
     </div>
@@ -1191,7 +1197,7 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
     <div class="via-grid">
       <div class="via-esq">
         <div class="caixa"><label>Nom de la via</label><div class="val" id="vNomVal"></div></div>
-        <button class="btn enc" id="btnEnc">Registrar via</button>
+        <button class="btn enc" id="btnEnc">Enregistrar via</button>
         <button class="btn sec hid" id="btnAnular" type="button">Anul·lar registre</button>
         <div class="enc-info" id="encInfo"></div>
       </div>
@@ -1668,7 +1674,7 @@ const NAV_DE = { '#vInici': 'nInici', '#vVies': 'nVies','#vRank': 'nRank', '#vAv
 // explicació de cada pàgina: es mostra només la primera vegada que s'hi entra
 const EXPLICA = {
   '#vInici': ['Inici', 'Aquí veus el teu progrés: les vies que has encadenat i la teva categoria.'],
-  '#vVies': ['Les meves vies', 'Cada via que escalis, apunta-la amb «Registrar via». Els filtres et deixen veure només les pendents.'],
+  '#vVies': ['Les meves vies', 'Cada via que escalis, apunta-la amb «Enregistrar via». Els filtres et deixen veure només les pendents.'],
   '#vRank': ['Classificació', 'Les posicions de cada categoria segons les vies encadenades. La final es veu a la pestanya «Final» quan està publicada.'],
   '#vAvui': ['Vies d\'avui', 'Les vies que els participants han encadenat avui. Pots donar-hi un like.'],
   '#vAvisos': ['Avisos', 'Notícies i avisos de l\'organització. Els avisos nous apareixen a dalt.'],
@@ -1708,6 +1714,7 @@ function vistes(v) {
   if (dins) mostraExplica(v);
   show('#btnMenu', dins); show('#btnAv', dins); show('#nav', dins);
   show('#btnSortirA', v === '#vAdmin');
+  show('#btnRecarregaA', v === '#vAdmin');
   show('#admNav', v === '#vAdmin');
   if (v !== '#vAdmin') show('#admMes', false);
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.id === NAV_DE[v]));
@@ -1778,7 +1785,7 @@ $('#btnEntrar').onclick = async () => {
     b.disabled = false;
     if (!r.ok) { $('#loginErr').textContent = r.error; return; }
     $('#modalCard').className = 'card';
-    $('#modalCard').innerHTML = `<div class="gran">✅</div><h2>Usuari registrat!</h2><p class="muted"><b style="color:#fff">${esc(r.nom)}</b></p><p style="font-weight:700;font-size:17px;line-height:1.4">Passa per recepció a demanar el teu codi.</p><p class="muted">Quan el tinguis, torna aquí, escriu el teu nom i entra amb el codi.</p><button class="btn" id="btnAltaOk">D'acord</button>`;
+    $('#modalCard').innerHTML = `<div class="gran"><svg class="tick-svg" viewBox="0 0 120 120" width="96" height="96" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#F8C000"/><path d="M34 62 L52 80 L86 42" fill="none" stroke="#000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="80" stroke-dashoffset="80"><animate attributeName="stroke-dashoffset" from="80" to="0" dur="0.6s" begin="0.15s" fill="freeze"/></path></svg></div><h2>Usuari registrat!</h2><p class="muted"><b style="color:#fff">${esc(r.nom)}</b></p><p style="font-weight:700;font-size:17px;line-height:1.4">Passa per recepció a demanar el teu codi.</p><p class="muted">Quan el tinguis, torna aquí, escriu el teu nom i entra amb el codi.</p><button class="btn" id="btnAltaOk">D'acord</button>`;
     show('#modal', true);
     $('#btnAltaOk').onclick = () => {
       show('#modal', false);
@@ -1794,7 +1801,7 @@ $('#btnEntrar').onclick = async () => {
       if (r.autoinscripcio) {
         if (u.split(/\s+/).filter(Boolean).length < 2) { $('#loginErr').textContent = 'Escriu el teu nom i cognom (per exemple: Marta Puig)'; return; }
         const parts = u.split(/\s+/); $('#regNom').value = parts[0]; $('#regCognoms').value = parts.slice(1).join(' ');
-        show('#altaBox', true); $('#btnEntrar').textContent = 'Registrar-me';
+        show('#altaBox', true); $('#btnEntrar').textContent = 'Enregistrar-me';
       }
       else show('#recepcio', true);
       return;
@@ -1816,7 +1823,7 @@ function sortir() {
   const h = location.hash; location.hash = '';
   vistes('#vLogin');
 }
-$('#btnSortir').onclick = sortir; $('#btnSortir2').onclick = sortir; $('#btnSortirA').onclick = sortir;
+$('#btnSortir').onclick = sortir; $('#btnSortir2').onclick = sortir; $('#btnSortirA').onclick = sortir; $('#btnRecarregaA').onclick = () => location.reload();
 $('#btnAv').onclick = () => { location.hash = '#avisos'; };
 
 /* ---------- vista participant ---------- */
@@ -2010,6 +2017,15 @@ addEventListener('online', () => { pintaOff(); enviaPendents(); });
 addEventListener('offline', pintaOff);
 setInterval(() => { if (!document.hidden) enviaPendents(); }, 15000);
 let QR_OBL = true;   // per confirmar «Encadenada» cal escanejar el QR de la via
+// icona de verificació que es dibuixa quan el servidor confirma la inscripció
+function okCheck() {
+  const d = document.createElement('div');
+  d.className = 'okcheck';
+  d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = '<svg viewBox="0 0 120 120"><circle class="rod" cx="60" cy="60" r="56"/><path class="tic" d="M34 62 L52 80 L86 42"/></svg>';
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 1300);
+}
 async function apuntaDirecte(n) {
   if (jo.fetes.includes(n)) return;
   if (!viaEq(n)) { toast('La via ' + n + ' encara no està equipada'); return; }
@@ -2021,7 +2037,7 @@ async function apuntaDirecte(n) {
   if (r.offline) { guardaPend(n); return; }
   if (!r.ok) { jo.fetes = jo.fetes.filter(x => x !== n); pintaApp(); toast(r.error); return; }
   if (!enVol) jo.fetes = r.fetes;   // quan la cua és buida, es quadra amb el servidor
-  pintaApp();
+  pintaApp(); okCheck();
   if (abans < NUM_VIES && jo.fetes.length >= NUM_VIES) celebra();
   else if (abans === 0 && jo.fetes.length === 1) celebraPrimera();
   else llancaConfeti(45, 1800);
@@ -2129,7 +2145,7 @@ const ICONA_FOTO = '<span><svg width="34" height="34" viewBox="0 0 24 24" fill="
 function pintaBotoVia(n) {
   const feta = !!(jo && jo.fetes.includes(n));
   const b = $('#btnEnc');
-  b.textContent = feta ? '✓ Encadenada' : 'Registrar via';
+  b.textContent = feta ? '✓ Encadenada' : 'Enregistrar via';
   b.classList.toggle('feta', feta);
   $('#btnAnular').classList.toggle('hid', !feta);
   b.dataset.v = n;
@@ -2137,7 +2153,7 @@ function pintaBotoVia(n) {
   const eq = viaEq(n);
   // feta: és un estat, no una acció; l'acció de desfer-la és el botó «Anul·lar registre»
   b.disabled = feta || !eq; b.classList.toggle('noeq', !eq && !feta);
-  $('#encInfo').textContent = feta ? 'Via registrada. Per desfer-la, fes servir «Anul·lar registre».' : (eq ? (QR_OBL && !KVIA[n] ? 'Per registrar-la, escaneja el QR de la via.' : '') : 'Aquesta via encara no està equipada.');
+  $('#encInfo').textContent = feta ? 'Via registrada. Per desfer-la, fes servir «Anul·lar registre».' : (eq ? (QR_OBL && !KVIA[n] ? 'Per enregistrar-la, escaneja el QR de la via.' : '') : 'Aquesta via encara no està equipada.');
 }
 function pintaVia(n) {
   carregaComentaris(n);
