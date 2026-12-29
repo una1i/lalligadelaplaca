@@ -1477,7 +1477,6 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
 <div id="offBar" class="hid" role="status"></div>
 <div id="toast" class="hid" role="status"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 /* =========================================================
    CONFIGURACIÓ
@@ -2454,10 +2453,15 @@ async function carregaRegistres() {
   regDades = r.fulls;
   $('#regResum').innerHTML = regDades.Resum.rows.map(([a, b]) => `<div class="nrow"><span>${esc(a)}</span><b>${esc(String(b))}</b></div>`).join('');
 }
-function regDescarrega(noms, nomFitxer) {
+// SheetJS només es carrega quan cal (secció Registres), no a l'inici
+function carregaXlsx() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
+}
+async function regDescarrega(noms, nomFitxer) {
   $('#regMsg').textContent = '';
   if (!regDades) { $('#regMsg').textContent = 'Espera que es carreguin les dades.'; return; }
-  if (typeof XLSX === 'undefined') { $('#regMsg').textContent = 'No s\'ha pogut carregar el generador d\'Excel (cal connexió).'; return; }
+  try { await carregaXlsx(); } catch (e) { $('#regMsg').textContent = 'No s\'ha pogut carregar el generador d\'Excel (cal connexió).'; return; }
   const wb = XLSX.utils.book_new();
   noms.forEach(n => { const f = regDades[n]; XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([f.cols].concat(f.rows)), n.slice(0, 31)); });
   XLSX.writeFile(wb, 'lliga-placa-' + nomFitxer + '-' + new Date().toISOString().slice(0, 10) + '.xlsx');
