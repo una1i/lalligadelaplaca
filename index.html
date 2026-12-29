@@ -857,9 +857,12 @@ body,.card,.tile,header.top,.tabbar,.ig-post,.ig-cell,.ig-sq,.ig-ring{background
 #vFoto img{width:100%;height:100%;object-fit:cover}
 /* fase 1: capçaleres, pestanyes, finestres i duels com Instagram */
 .paper-cap{margin:0;padding:12px 6px;border-bottom:1px solid var(--linia)}
-.explica{position:relative;background:var(--card);border:1px solid var(--groc);border-radius:12px;padding:12px 40px 12px 14px;margin:0 0 12px;font-size:.93em;line-height:1.45}
+.explica-wrap{margin:0 0 12px}
+.explica-i{display:flex;margin-left:auto;width:28px;height:28px;border-radius:50%;background:var(--groc);color:#000;border:0;font-weight:700;font-size:15px;line-height:1;font-family:inherit;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.explica{position:relative;background:var(--card);border:1px solid var(--groc);border-radius:12px;padding:12px 40px 12px 14px;margin:8px 0 0;font-size:.93em;line-height:1.45}
+.explica[hidden]{display:none}
 .explica b{display:block;margin-bottom:3px}
-.explica button{position:absolute;top:6px;right:6px;background:none;border:0;color:inherit;font-size:1.2em;line-height:1;padding:6px;cursor:pointer}
+.explica .explica-x{position:absolute;top:6px;right:6px;background:none;border:0;color:inherit;font-size:1.2em;line-height:1;padding:6px;cursor:pointer}
 .paper-cap h2{font-size:16px;font-weight:600;margin:0}
 .seg{display:flex;width:100%;border:0;border-bottom:1px solid var(--linia);border-radius:0}
 .seg button{flex:1;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--muted);font-weight:600;padding:12px 6px}
@@ -1675,16 +1678,26 @@ const EXPLICA = {
 function mostraExplica(v) {
   const txt = EXPLICA[v];
   if (!txt || !jo) return;
-  const vist = LS.get('explica') || {};
-  if (vist[v]) return;
-  vist[v] = true; LS.set('explica', vist);
   const sec = $(v);
-  if (!sec || sec.querySelector('.explica')) return;
-  const d = document.createElement('div');
-  d.className = 'explica';
-  d.innerHTML = `<button type="button" aria-label="Tanca">×</button><b>${txt[0]}</b>${txt[1]}`;
-  d.querySelector('button').onclick = () => d.remove();
-  sec.insertBefore(d, sec.firstChild);
+  if (!sec || sec.querySelector('.explica-wrap')) return;
+  const vist = LS.get('explica') || {};
+  const primera = !vist[v];
+  if (primera) { vist[v] = true; LS.set('explica', vist); }
+  const wrap = document.createElement('div');
+  wrap.className = 'explica-wrap';
+  const box = document.createElement('div');
+  box.className = 'explica';
+  box.hidden = !primera;
+  box.innerHTML = `<button type="button" class="explica-x" aria-label="Replega">×</button><b>${txt[0]}</b>${txt[1]}`;
+  const ic = document.createElement('button');
+  ic.type = 'button';
+  ic.className = 'explica-i';
+  ic.setAttribute('aria-label', 'Què és aquesta pàgina');
+  ic.textContent = 'i';
+  ic.onclick = () => { box.hidden = !box.hidden; };
+  box.querySelector('.explica-x').onclick = () => { box.hidden = true; };
+  wrap.appendChild(ic); wrap.appendChild(box);
+  sec.insertBefore(wrap, sec.firstChild);
 }
 function vistes(v) {
   SECCIONS.forEach(id => {
