@@ -2289,8 +2289,15 @@ document.querySelectorAll('#achips [data-a]').forEach(b => b.onclick = () => act
 // clic a un grup: va a la seva primera funció
 
 let llistaActual = [];
+// canvis de la llista pendents de confirmar pel servidor: es mostren tal com s'han fet, i la fila queda bloquejada
+const llistaPendent = new Map();   // clau "pg:CODI" o "sam:CODI" -> valors pendents
+let llistaSeq = 0;                 // només es pinta la resposta més recent
 function pintaLlista(l) {
-  llistaActual = l;
+  llistaActual = l.map(x => {
+    const pg = llistaPendent.get('pg:' + x.codi), sm = llistaPendent.get('sam:' + x.codi);
+    return Object.assign({}, x, pg || {}, sm || {});
+  });
+  l = llistaActual;
   const q = ($('#fPart') ? $('#fPart').value : '').toLowerCase().trim();
   const v = l.slice().reverse().filter(x => !q || (x.nom + ' ' + x.codi).toLowerCase().includes(q));
   const pend = l.filter(x => !x.pagat).length;
@@ -2298,20 +2305,24 @@ function pintaLlista(l) {
   const TALLES_OPC = ['', ...SAM_TALLES];
   $('#taula').innerHTML = v.map(x => {
     const ent = x.estat === 'Entregada', sensTalla = !x.talla;
-    const pag = `<div class="ctl ctl-pag"><span class="ctl-lbl ${x.pagat ? 'ok' : 'no'}">${x.pagat ? 'Pagat' : 'No pagat'}</span><input type="checkbox" class="chk" data-pg="${esc(x.codi)}" ${x.pagat ? 'checked' : ''} aria-label="Ha pagat"></div>`;
+    const bPg = llistaPendent.has('pg:' + x.codi) ? 'disabled' : '', bSam = llistaPendent.has('sam:' + x.codi) ? 'disabled' : '';
+    const pag = `<div class="ctl ctl-pag"><span class="ctl-lbl ${x.pagat ? 'ok' : 'no'}">${x.pagat ? 'Pagat' : 'No pagat'}</span><input type="checkbox" class="chk" data-pg="${esc(x.codi)}" ${x.pagat ? 'checked' : ''} ${bPg} aria-label="Ha pagat"></div>`;
     const sam = x.anul
       ? `<div class="ctl ctl-sam"><span class="ctl-lbl no">Anul·lada</span></div>`
-      : `<div class="ctl ctl-sam"><span class="ctl-lbl ${ent ? 'ok' : ''}">${ent ? 'Entregada' : 'No entregada'}</span><div class="sam-row"><select class="sel-talla" data-tl="${esc(x.codi)}" aria-label="Talla">${TALLES_OPC.map(t => `<option value="${t}" ${t === (x.talla || '') ? 'selected' : ''}>${t || 'Sense assignar'}</option>`).join('')}</select><input type="checkbox" class="chk" data-ent="${esc(x.codi)}" ${ent ? 'checked' : ''} ${sensTalla ? 'disabled' : ''} aria-label="Entregada"></div></div>`;
+      : `<div class="ctl ctl-sam"><span class="ctl-lbl ${ent ? 'ok' : ''}">${ent ? 'Entregada' : 'No entregada'}</span><div class="sam-row"><select class="sel-talla" data-tl="${esc(x.codi)}" aria-label="Talla" ${bSam}>${TALLES_OPC.map(t => `<option value="${t}" ${t === (x.talla || '') ? 'selected' : ''}>${t || 'Sense assignar'}</option>`).join('')}</select><input type="checkbox" class="chk" data-ent="${esc(x.codi)}" ${ent ? 'checked' : ''} ${sensTalla || bSam ? 'disabled' : ''} aria-label="Entregada"></div></div>`;
     return `<div class="prow plist ${x.pagat ? '' : 'pend'}"><div class="pn"><button type="button" class="linkbtn" data-pf="${esc(x.codi)}"><b>${esc(x.nom)}</b></button><div class="pm"><code>${esc(x.codi)}</code><span class="gt c-${esc(x.cat)}">${esc(CATS[x.cat] || x.cat)}</span><span>${x.vies} vies</span></div></div><div class="ctls">${pag}${sam}<div class="ctl"><button class="btn sec mini" data-cor="${esc(x.codi)}">Vies</button><button class="btn sec mini" data-ed="${esc(x.codi)}">Codi</button></div></div></div>`;
   }).join('') || '<p class="muted">Cap participant.</p>';
 }
 $('#taula').addEventListener('change', async e => {
   const c = e.target.closest('[data-pg]');
   if (c) {
-    c.disabled = true;
-    const r = await api('admin_participant_editar', { pin, codi: c.dataset.pg, pagat: c.checked });
-    if (!r.ok) { alert(r.error); }
-    refrescaLlista();
+    const codi = c.dataset.pg, pagat = c.checked, k = 'pg:' + codi;
+    llistaPendent.set(k, { pagat });
+    pintaLlista(llistaActual);
+    const r = await api('admin_participant_editar', { pin, codi, pagat });
+    llistaPendent.delete(k);
+    if (!r.ok) alert(r.error);
+    await refrescaLlista();
     return;
   }
   const t = e.target.closest('[data-tl],[data-ent]'); if (!t) return;
@@ -2320,8 +2331,11 @@ $('#taula').addEventListener('change', async e => {
   const talla = sel.value;
   // sense talla no pot estar entregada
   const estat = (talla && ent.checked) ? 'Entregada' : "Pendent d'entrega";
-  sel.disabled = true; ent.disabled = true;
+  const k = 'sam:' + codi;
+  llistaPendent.set(k, { talla, estat });
+  pintaLlista(llistaActual);
   const r = await api('admin_talla_guardar', { pin, codi, talla, estat });
+  llistaPendent.delete(k);
   if (!r.ok) alert(r.error);
   await refrescaLlista();   // la llista rep l'estat desat
   carregaSamResum();        // i el resum de Samarretes també
@@ -2374,7 +2388,11 @@ function pintaInsFitxa(n, ratxa) {
   const ok = d.filter(z => z.ok).length, fet = trofeuFet(d);
   return `<div class="ins-adm-ico" title="${ok} de ${d.length}">${d.map(z => `<i class="${z.ok ? 'on' : ''}" title="${esc(z.t)}">${z.ico}</i>`).join('')}</div><small class="muted">${ok} de ${d.length}${fet ? ' · 🏆 trofeu' : ''}</small>`;
 }
-async function refrescaLlista() { const r = await api('admin_participants', { pin }); if (r.ok) pintaLlista(r.llista); }
+async function refrescaLlista() {
+  const seq = ++llistaSeq;
+  const r = await api('admin_participants', { pin });
+  if (seq === llistaSeq && r.ok) pintaLlista(r.llista);
+}
 
 $('#btnObreCrear').onclick = () => { $('#blocCrear').classList.toggle('hid'); };
 $('#btnCrear').onclick = async () => {
@@ -2448,6 +2466,7 @@ function obreFitxa(codi0) {
     <button class="btn" id="fDesa">Desa</button><button class="btn sec" id="fCanc">Tanca</button></div>`;
   const sel = $('#fCat'); if (sel) sel.value = x.cat;
   let tallaOriginal = null;   // talla i estat tal com estan desats al servidor
+  const pagatOriginal = !!x.pagat;
   const seqFitxa = ++fitxaSeq;
   api('admin_talla_get', { pin, codi }).then(r => {
     if (seqFitxa !== fitxaSeq) return;   // s'ha obert una altra fitxa: no barregis dades
@@ -2487,7 +2506,10 @@ function obreFitxa(codi0) {
       }
       let foto;
       if (novaFoto) { foto = await pujaCloud(novaFoto, 'foto', () => {}); }
-      const payload = { pin, codi, nom: $('#fNom').value.trim(), cat: $('#fCat').value, pagat: $('#fPagat').checked, instagram: $('#fIg').value };
+      if (llistaPendent.has('pg:' + codi) || llistaPendent.has('sam:' + codi)) throw new Error('Espera que es desin els canvis de la llista d\'aquest participant.');
+      const payload = { pin, codi, nom: $('#fNom').value.trim(), cat: $('#fCat').value, instagram: $('#fIg').value };
+      // el pagament només s'envia si l'has canviat en aquesta fitxa (no sobreescriu un canvi fet des de la llista)
+      if ($('#fPagat').checked !== pagatOriginal) payload.pagat = $('#fPagat').checked;
       if (foto !== undefined) payload.foto = foto;
       const r = await api('admin_perfil_guardar', payload);
       if (!r.ok) throw new Error(r.error);
