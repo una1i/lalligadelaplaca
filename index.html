@@ -2033,6 +2033,7 @@ async function carregaRank() {
     if (c) { rankDades = c.rank; finalPub = c.fin; }
   }
   if (rankDades) pintaRank($('#selCat').value, rankDades, '#rankList', '#rankInfo');   // a l'instant, amb el que ja tenim
+  else $('#rankList').innerHTML = '<p class="muted" style="padding:12px">Carregant la classificació…</p>';   // primera visita: text discret, no pantalla buida
   const [rk, fi] = await Promise.all([api_('classificacio', { codi }), api_('final_classificacio', {})]);
   if (!jo) return;
   rankDades = rk; finalPub = fi;
