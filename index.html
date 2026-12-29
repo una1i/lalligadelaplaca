@@ -857,6 +857,9 @@ body,.card,.tile,header.top,.tabbar,.ig-post,.ig-cell,.ig-sq,.ig-ring{background
 #vFoto img{width:100%;height:100%;object-fit:cover}
 /* fase 1: capçaleres, pestanyes, finestres i duels com Instagram */
 .paper-cap{margin:0;padding:12px 6px;border-bottom:1px solid var(--linia)}
+.explica{position:relative;background:var(--card);border:1px solid var(--groc);border-radius:12px;padding:12px 40px 12px 14px;margin:0 0 12px;font-size:.93em;line-height:1.45}
+.explica b{display:block;margin-bottom:3px}
+.explica button{position:absolute;top:6px;right:6px;background:none;border:0;color:inherit;font-size:1.2em;line-height:1;padding:6px;cursor:pointer}
 .paper-cap h2{font-size:16px;font-weight:600;margin:0}
 .seg{display:flex;width:100%;border:0;border-bottom:1px solid var(--linia);border-radius:0}
 .seg button{flex:1;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--muted);font-weight:600;padding:12px 6px}
@@ -1659,12 +1662,37 @@ if (qs.get('via') && qs.get('k')) {
 const SECCIONS = ['#vLogin', '#vInici', '#vVies', '#vRank', '#vAvisos', '#vAvui', '#vPerso', '#vVia', '#vAdminPin', '#vAdmin', '#vTv', '#vJutge', '#vFinal'];
 const DINS = ['#vInici', '#vVies', '#vRank', '#vAvisos', '#vAvui', '#vPerso', '#vVia'];
 const NAV_DE = { '#vInici': 'nInici', '#vVies': 'nVies','#vRank': 'nRank', '#vAvisos': 'nAvisos', '#vAvui': 'nAvui', '#vPerso': 'nPerso', '#vVia': 'nVies' };
+// explicació de cada pàgina: es mostra només la primera vegada que s'hi entra
+const EXPLICA = {
+  '#vInici': ['Inici', 'Aquí veus el teu progrés: les vies que has encadenat i la teva categoria.'],
+  '#vVies': ['Les meves vies', 'Cada via que escalis, apunta-la amb «Registrar via». Els filtres et deixen veure només les pendents.'],
+  '#vRank': ['Classificació', 'Les posicions de cada categoria segons les vies encadenades. La final es veu a la pestanya «Final» quan està publicada.'],
+  '#vAvui': ['Vies d\'avui', 'Les vies que els participants han encadenat avui. Pots donar-hi un like.'],
+  '#vAvisos': ['Avisos', 'Notícies i avisos de l\'organització. Els avisos nous apareixen a dalt.'],
+  '#vPerso': ['El meu perfil', 'Les teves dades i la teva informació, i el perfil dels altres participants.'],
+  '#vVia': ['Via', 'Informació de la via. Si la lliga demana el QR, cal escanejar-lo a la via per poder-la apuntar.']
+};
+function mostraExplica(v) {
+  const txt = EXPLICA[v];
+  if (!txt || !jo) return;
+  const vist = LS.get('explica') || {};
+  if (vist[v]) return;
+  vist[v] = true; LS.set('explica', vist);
+  const sec = $(v);
+  if (!sec || sec.querySelector('.explica')) return;
+  const d = document.createElement('div');
+  d.className = 'explica';
+  d.innerHTML = `<button type="button" aria-label="Tanca">×</button><b>${txt[0]}</b>${txt[1]}`;
+  d.querySelector('button').onclick = () => d.remove();
+  sec.insertBefore(d, sec.firstChild);
+}
 function vistes(v) {
   SECCIONS.forEach(id => {
     const on = id === v; show(id, on);
     if (on) { const e = $(id); e.classList.remove('pag'); void e.offsetWidth; e.classList.add('pag'); }
   });
   const dins = !!jo && DINS.includes(v);
+  if (dins) mostraExplica(v);
   show('#btnMenu', dins); show('#btnAv', dins); show('#nav', dins);
   show('#btnSortirA', v === '#vAdmin');
   show('#admNav', v === '#vAdmin');
