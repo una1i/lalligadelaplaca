@@ -51,7 +51,7 @@ function setup() {
 }
 function codiJutge_() { return String(Math.floor(1000 + Math.random() * 9000)); }
 
-const VERSIO = 'v29 (samarretes: un sol sistema, talla i estat des de la fitxa · resum)';
+const VERSIO = 'v29 (samarretes: un sol sistema · talla i entregada a la llista · anul·lades fora del resum)';
 
 function doGet() {
   return ContentService.createTextOutput('Lliga de la placa: API activa · ' + VERSIO);
@@ -1024,6 +1024,7 @@ function adminParticipants_() {
   const rs = registres_();
   const n = {};
   const seen = {};
+  const sm = samMapa_();
   rs.forEach(function (r) {
     const k = r.codi + '_' + r.via;
     if (!seen[k]) { seen[k] = true; n[r.codi] = (n[r.codi] || 0) + 1; }
@@ -1032,7 +1033,8 @@ function adminParticipants_() {
     ok: true,
     llista: participants_().map(function (p) {
       return { codi: p.codi, nom: p.nom, cat: p.cat, pagat: p.pagat, vies: n[p.codi] || 0,
-               fetes: fetes_(p.codi), foto: p.foto || '', ig: p.ig || '', ratxa: ratxaMillor_(p.codi) };
+               fetes: fetes_(p.codi), foto: p.foto || '', ig: p.ig || '', ratxa: ratxaMillor_(p.codi),
+               talla: (sm[p.codi] || {}).talla || '', estat: (sm[p.codi] || {}).estat || ESTATS_TALLA_[0], anul: !!(sm[p.codi] || {}).anul };
     })
   };
 }
@@ -1815,11 +1817,12 @@ const TALLES_ = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 const ESTATS_TALLA_ = ["Pendent d'entrega", 'Entregada'];
 const SAM_CAPS_ = ['Codi', 'Nom', 'Talla', 'Quantitat', 'Preu unitari', 'Estat pagament', 'Estat comanda', 'Observacions'];
 function estatTalla_(comanda) { return String(comanda || '') === 'Entregada' ? 'Entregada' : ESTATS_TALLA_[0]; }
+function samAnul_(f) { return f[3] !== '' && f[3] !== null && Number(f[3]) <= 0; }   // comanda anul·lada: quantitat 0
 function samMapa_() {
   const m = {};
   fullaOCrea_('Samarretes', SAM_CAPS_).getDataRange().getValues().slice(1).forEach(function (f) {
     const k = String(f[0] || '');
-    if (k && !(k in m)) m[k] = { talla: String(f[2] || ''), estat: estatTalla_(f[6]) };
+    if (k && !(k in m)) m[k] = { talla: String(f[2] || ''), estat: estatTalla_(f[6]), anul: samAnul_(f) };
   });
   return m;
 }
@@ -1844,6 +1847,7 @@ function adminTallaGuardar_(r) {
   const v = s.getDataRange().getValues();
   let fila = 0;
   for (let i = 1; i < v.length; i++) if (String(v[i][0]) === part.codi) { fila = i + 1; break; }
+  if (fila && samAnul_(v[fila - 1])) return { ok: false, error: 'Comanda anul·lada (quantitat 0): posa-hi quantitat abans de canviar la talla' };
   if (!fila) {
     if (talla) s.appendRow([part.codi, part.nom, talla, 1, '', '', estat === 'Entregada' ? 'Entregada' : 'Pendent', '']);
   } else {
@@ -1863,6 +1867,7 @@ function adminTallesResum_() {
   const sense = [], pendents = [], entregades = [];
   participants_().forEach(function (p) {
     const t = mapa[p.codi];
+    if (t && t.anul) return;   // comanda anul·lada: no compta
     if (!t || !(t.talla in resum)) { sense.push({ codi: p.codi, nom: p.nom, talla: '' }); return; }
     resum[t.talla]++;
     const fila = { codi: p.codi, nom: p.nom, talla: t.talla };
