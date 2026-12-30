@@ -1862,7 +1862,7 @@ function sortir() {
   const h = location.hash; location.hash = '';
   vistes('#vLogin');
 }
-$('#btnSortir').onclick = sortir; $('#btnSortir2').onclick = sortir; $('#btnSortirA').onclick = sortir; $('#btnRecarregaA').onclick = () => location.reload();
+$('#btnSortir').onclick = sortir; $('#btnSortir2').onclick = sortir; $('#btnSortirA').onclick = sortir; $('#btnRecarregaA').onclick = () => entraAdmin();   // torna a carregar les dades sense tancar la sessió de recepció
 $('#btnAv').onclick = () => { location.hash = '#avisos'; };
 
 /* ---------- vista participant ---------- */
