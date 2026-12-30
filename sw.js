@@ -1,8 +1,8 @@
 /* Mostra la pàgina guardada al moment i la refresca en segon pla (a la següent obertura s'aplica la nova).
    Només guarda la pàgina principal del mateix domini; les crides al servidor (Apps Script) no es toquen. */
-const CACHE = 'lpb-shell-v1';
+const CACHE = 'lpb-shell-v2';   // en pujar la versió, la memòria antiga es descarta i la primera obertura ja és la nova
 self.addEventListener('install', e => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k); await self.clients.claim(); })()));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== self.location.origin) return;
