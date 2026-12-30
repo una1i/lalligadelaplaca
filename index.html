@@ -2501,6 +2501,7 @@ $('#btnCrear').onclick = async () => {
   if (!r.ok) { $('#crearErr').textContent = r.error; return; }
   $('#rNom').value = ''; $('#rCognoms').value = ''; $('#rEdat').value = ''; $('#rSexe').value = ''; $('#rSoci').value = ''; $('#rTalla').value = '';
   $('#creats').innerHTML = '<table>' + r.creats.map(x => `<tr><td><code>${esc(x.codi)}</code></td><td>${esc(x.nom)}</td></tr>`).join('') + '</table>';
+  okCheck();
   refrescaLlista();
 };
 let regDades = null;
