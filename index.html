@@ -94,6 +94,7 @@ code{background:var(--card2);color:var(--gt);padding:2px 7px;border-radius:6px;f
 .login{max-width:400px;margin:0 auto}
 .recepcio{background:var(--groc-t);border:1px solid var(--groc);border-radius:12px;padding:16px;text-align:center;margin:12px 0}
 .recepcio .gran{font-size:2.4em;line-height:1;margin-bottom:6px}
+.recepcio .tic{stroke-dasharray:80;stroke-dashoffset:80;animation:tic .6s .15s ease-out forwards}
 /* xips, segmentats, etiquetes */
 .fchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 .fchips button{background:transparent;border:1px solid var(--linia);color:var(--muted);border-radius:99px;min-height:36px;padding:5px 14px;cursor:pointer;font-weight:600;font-size:.9em}
@@ -1050,7 +1051,7 @@ html.fons-bloquejat #app,html.fons-bloquejat #cap,html.fons-bloquejat #nav,html.
       <p class="muted" style="margin:8px 0 0;font-size:14px">La talla escollida només es reservarà per a les inscripcions realitzades fins al 10 de gener (inclòs). A partir de l'11 de gener, les talles estaran subjectes a disponibilitat.</p>
     </div>
     <div class="err" id="loginErr"></div>
-    <div id="recepcio" class="recepcio hid"><div class="gran">🧗</div><b>Passa per recepció a demanar el teu codi</b></div>
+    <div id="recepcio" class="recepcio hid"><div class="gran"><svg viewBox="0 0 120 120" width="72" height="72" aria-hidden="true" style="display:block;margin:0 auto"><circle cx="60" cy="60" r="56" fill="#F8C000"/><path class="tic" d="M34 62 L52 80 L86 42" fill="none" stroke="#000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Passa per recepció a demanar el teu codi</b></div>
     <button class="btn" id="btnEntrar">Continuar</button>
     <button class="btn sec hid" id="btnFinalPub" type="button" style="margin-top:8px">Veure la final en directe</button>
   </section>
