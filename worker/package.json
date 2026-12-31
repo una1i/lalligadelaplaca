@@ -2,5 +2,5 @@
   "name": "lliga-worker",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test test/categories.test.mjs test/participant.test.mjs test/schema.test.mjs" }
+  "scripts": { "test": "node --test test/categories.test.mjs test/participant.test.mjs test/schema.test.mjs test/recepcio.test.mjs" }
 }
