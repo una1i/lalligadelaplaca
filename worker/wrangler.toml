@@ -1,0 +1,10 @@
+# Configuració de Cloudflare Workers. Els IDs de la base D1 els omple l'administrador
+# quan la creï (no es posen secrets ni IDs reals al repositori).
+name = "lliga-placa-api"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lliga-placa-prova"
+database_id = "POSAR-ID-DE-LA-BASE-DE-PROVA"
