@@ -54,11 +54,7 @@ CREATE INDEX pagaments_participant ON pagaments (participant);
 CREATE TABLE samarretes (
   participant TEXT PRIMARY KEY REFERENCES participants(codi),
   talla TEXT NOT NULL,
-  quantitat INTEGER NOT NULL DEFAULT 1 CHECK (quantitat >= 0),
-  preu REAL NOT NULL,
-  estat_pagament TEXT NOT NULL,
-  estat_comanda TEXT NOT NULL,
-  observacions TEXT
+  entregada INTEGER NOT NULL DEFAULT 0 CHECK (entregada IN (0,1))
 );
 
 -- ---------- lectures de QR (abans fulla «Registres») ----------
